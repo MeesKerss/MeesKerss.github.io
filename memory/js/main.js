@@ -2,7 +2,7 @@ const L = MkI18n.withCommon({
   nl: { title: "Memory" },
   en: { title: "Memory" }
 });
-const tr = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
+const tx = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
 MkI18n.init(L);
 
 let G = {
@@ -97,7 +97,7 @@ function renderBoard() {
     boardEl.appendChild(el);
   });
   updateUI();
-  if(!G.over) showNotif(tr('turn', { name: G.names[G.turn] }), COLORS[G.turn]);
+  if(!G.over) showNotif(tx('turn', { name: G.names[G.turn] }), COLORS[G.turn]);
 }
 
 function updateUI() {
@@ -185,7 +185,7 @@ function flipCard(idx, el) {
         document.querySelector(`[data-id="${p1}"]`).classList.remove('flipped');
         document.querySelector(`[data-id="${p2}"]`).classList.remove('flipped');
         updateUI();
-        showNotif(tr('turn', { name: G.names[G.turn] }), COLORS[G.turn]);
+        showNotif(tx('turn', { name: G.names[G.turn] }), COLORS[G.turn]);
         G.locked = false;
       }, 1000);
     }

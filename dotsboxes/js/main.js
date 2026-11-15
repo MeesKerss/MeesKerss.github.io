@@ -2,7 +2,7 @@ const L = MkI18n.withCommon({
   nl: { title: "Kamertje verhuren", grid: 'Speelveld' },
   en: { title: "Dots & Boxes", grid: 'Grid Size' }
 });
-const tr = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
+const tx = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
 MkI18n.init(L);
 
 let G = {
@@ -148,7 +148,7 @@ function renderBoard() {
   }
   
   updateUI();
-  if(!G.over) showNotif(tr('turn', { name: G.names[G.turn] }), COLORS[G.turn]);
+  if(!G.over) showNotif(tx('turn', { name: G.names[G.turn] }), COLORS[G.turn]);
 }
 
 function updateUI() {
@@ -252,7 +252,7 @@ function clickLine(type, r, c, el) {
     // No box completed, next turn
     G.turn = (G.turn + 1) % G.names.length;
     G.chain = 0;
-    showNotif(tr('turn', { name: G.names[G.turn] }), COLORS[G.turn]);
+    showNotif(tx('turn', { name: G.names[G.turn] }), COLORS[G.turn]);
   }
   
   saveState();

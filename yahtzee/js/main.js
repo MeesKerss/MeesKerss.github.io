@@ -1,6 +1,26 @@
+const L = MkI18n.withCommon({
+  nl: { title: "Yahtzee",
+    roll: 'Gooien', rollAgain: 'Opnieuw gooien', pick: 'Kies een score',
+    left1: 'nog 1 worp', leftN: 'nog {n} worpen', roundOf: 'Ronde {n} van 13', held: 'VAST',
+    upper: 'Bovenste deel', lower: 'Onderste deel', bonus: 'Bonus (≥63 → +35)', total: 'Totaal',
+    confirm0: '⚠ <strong id="sc-cat-name"></strong> levert <strong>0 pt</strong> op — zeker weten?', score0: '0 invullen',
+    cat_ones: 'Enen', cat_twos: 'Tweeën', cat_threes: 'Drieën', cat_fours: 'Vieren', cat_fives: 'Vijven', cat_sixes: 'Zessen',
+    cat_3k: 'Drie gelijke', cat_4k: 'Vier gelijke', cat_fh: 'Full house', cat_sm: 'Kleine straat', cat_lg: 'Grote straat',
+    cat_ytz: 'Yahtzee', cat_chance: 'Kans' },
+  en: { title: "Yahtzee",
+    roll: 'Roll', rollAgain: 'Roll again', pick: 'Pick a score',
+    left1: '1 roll left', leftN: '{n} rolls left', roundOf: 'Round {n} of 13', held: 'HELD',
+    upper: 'Upper Section', lower: 'Lower Section', bonus: 'Bonus (≥63 → +35)', total: 'Total',
+    confirm0: '⚠ <strong id="sc-cat-name"></strong> scores <strong>0 pts</strong> — are you sure?', score0: 'Score 0',
+    cat_ones: 'Ones', cat_twos: 'Twos', cat_threes: 'Threes', cat_fours: 'Fours', cat_fives: 'Fives', cat_sixes: 'Sixes',
+    cat_3k: 'Three of a Kind', cat_4k: 'Four of a Kind', cat_fh: 'Full House', cat_sm: 'Sm. Straight', cat_lg: 'Lg. Straight',
+    cat_ytz: 'Yahtzee', cat_chance: 'Chance' }
+});
+const tx = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
+MkI18n.init(L);
+
 // Data & Rules
 const COLORS   = ['#d97706','#2563eb','#16a34a','#dc2626'];
-const DEFAULTS = ['Player 1','Player 2','Player 3','Player 4'];
 const MEDALS   = ['🥇','🥈','🥉','4️⃣'];
 const PIPS = {
   1:[4], 2:[2,6], 3:[2,4,6],
@@ -588,7 +608,7 @@ function showScoreConfirm(id) {
   if(cellRef) cellRef.td.classList.add('confirm-pending');
 
   // Populate and show the bar
-  document.getElementById('sc-cat-name').textContent = cat?.lbl ?? id;
+  document.getElementById('sc-cat-name').textContent = cat ? tx('cat_' + cat.id) : id;
   const bar = document.getElementById('score-confirm');
   bar.classList.add('on');
 
@@ -656,11 +676,11 @@ function initScorecard() {
 
   const tbody=t.createTBody();
 
-  buildSectRow(tbody,'Upper Section');
+  buildSectRow(tbody,tx('upper'));
   CATS.filter(c=>c.sec==='U').forEach(c=>{scRefs.cats[c.id]=buildCatRow(tbody,c);});
   scRefs.bonus=buildBonusRow(tbody);
 
-  buildSectRow(tbody,'Lower Section');
+  buildSectRow(tbody,tx('lower'));
   CATS.filter(c=>c.sec==='L').forEach(c=>{scRefs.cats[c.id]=buildCatRow(tbody,c);});
   scRefs.totals=buildTotRow(tbody);
 
@@ -676,7 +696,7 @@ function buildSectRow(tbody,lbl) {
 /** Returns [{td,sv}] per player. Click listener is attached once here. */
 function buildCatRow(tbody,cat) {
   const tr=tbody.insertRow(); tr.className='cat';
-  const tdn=document.createElement('td'); tdn.className='cname'; tdn.textContent=cat.lbl; tr.appendChild(tdn);
+  const tdn=document.createElement('td'); tdn.className='cname'; tdn.textContent=tx('cat_'+cat.id); tr.appendChild(tdn);
   return G.players.map((_,i)=>{
     const td=document.createElement('td'); td.className='scell';
     const sv=document.createElement('span'); sv.className='v';
@@ -690,7 +710,7 @@ function buildCatRow(tbody,cat) {
 function buildBonusRow(tbody) {
   const tr=tbody.insertRow(); tr.className='bon';
   const tdn=document.createElement('td'); tdn.className='cname';
-  tdn.textContent='Bonus (≥63 → +35)'; tdn.style.color='#bbb'; tr.appendChild(tdn);
+  tdn.textContent=tx('bonus'); tdn.style.color='#bbb'; tr.appendChild(tdn);
   return G.players.map((_,i)=>{
     const td=document.createElement('td'); td.className='scell';
     const sv=document.createElement('span'); sv.className='v';
@@ -701,7 +721,7 @@ function buildBonusRow(tbody) {
 
 function buildTotRow(tbody) {
   const tr=tbody.insertRow(); tr.className='tot';
-  const tdn=document.createElement('td'); tdn.textContent='Total'; tr.appendChild(tdn);
+  const tdn=document.createElement('td'); tdn.textContent=tx('total'); tr.appendChild(tdn);
   return G.players.map((_,i)=>{
     const td=document.createElement('td'); td.className='scell';
     const sv=document.createElement('span'); sv.className='v tot';
@@ -759,23 +779,23 @@ function updateScorecard() {
 // ─── UI Helpers ─────────────────────────────────────────────────────────────
 function updateHeader() {
   const p=G.players[G.cur];
-  document.getElementById('h-player').textContent=p.name+"'s turn";
+  document.getElementById('h-player').textContent=tx('turn', { name: p.name });
   document.getElementById('h-player').style.color=p.color;
-  document.getElementById('h-round').textContent=`Round ${G.round} of 13`;
+  document.getElementById('h-round').textContent=tx('roundOf', { n: G.round });
 }
 function updateRollBtn() {
   const btn=document.getElementById('roll-btn'), txt=document.getElementById('rolls-txt');
   const no=G.rollsLeft<=0;
   btn.disabled=no||G.rolling;
-  btn.textContent=!G.rolled?'Roll':no?'Pick a score':'Roll again';
-  txt.textContent=G.rollsLeft===1?'1 roll left':G.rollsLeft>0?`${G.rollsLeft} rolls left`:'';
+  btn.textContent=!G.rolled?tx('roll'):no?tx('pick'):tx('rollAgain');
+  txt.textContent=G.rollsLeft===1?tx('left1'):G.rollsLeft>0?tx('leftN', { n: G.rollsLeft }):'';
 }
 
 let nTimer;
 function flashNotif(msg) {
   const p=G.players[G.cur];
   document.getElementById('n-dot').style.background=p.color;
-  document.getElementById('n-txt').textContent=msg||`${p.name}'s turn`;
+  document.getElementById('n-txt').textContent=msg||tx('turn', { name: p.name });
   const el=document.getElementById('notif');
   el.classList.add('on'); clearTimeout(nTimer);
   nTimer=setTimeout(()=>el.classList.remove('on'),1800);
@@ -811,8 +831,8 @@ function buildNames(n) {
     const row=document.createElement('div'); row.className='nrow';
     const dot=document.createElement('div'); dot.className='ndot'; dot.style.background=COLORS[i];
     const inp=document.createElement('input');
-    inp.className='ninp'; inp.type='text'; inp.value=globalPlayers[i] || DEFAULTS[i];
-    inp.placeholder=DEFAULTS[i]; inp.maxLength=16;
+    inp.className='ninp'; inp.type='text'; inp.value=MkI18n.cleanName(globalPlayers[i]);
+    inp.dataset.playerPh=i; inp.placeholder=MkI18n.playerName(i); inp.maxLength=16;
     row.appendChild(dot); row.appendChild(inp); el.appendChild(row);
   }
 }
