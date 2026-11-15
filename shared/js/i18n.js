@@ -65,6 +65,7 @@
     each('data-i18n-html', function (e, s) { e.innerHTML = s; });
     each('data-i18n-ph', function (e, s) { e.placeholder = s; });
     each('data-i18n-aria', function (e, s) { e.setAttribute('aria-label', s); });
+    each('data-i18n-title', function (e, s) { e.title = s; });
     var pph = document.querySelectorAll('[data-player-ph]');
     for (var p = 0; p < pph.length; p++) pph[p].placeholder = playerName(Number(pph[p].getAttribute('data-player-ph')), l);
     if ((dict[l] && dict[l].title) || (dict.en && dict.en.title)) document.title = t(dict, 'title', l);
@@ -78,7 +79,7 @@
     'background:transparent;color:#999;padding:.3rem .65rem;border-radius:50px;cursor:pointer;' +
     '-webkit-tap-highlight-color:transparent;line-height:1.2}' +
     '.lang-toggle button.on{background:#111;color:#fff}' +
-    '.lang-corner{position:absolute;top:1rem;right:1rem;z-index:5}';
+    '.lang-corner{position:absolute;top:.6rem;right:.75rem;z-index:5}';
 
   function syncToggles() {
     var bs = document.querySelectorAll('.lang-toggle [data-lang]');

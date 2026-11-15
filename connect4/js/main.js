@@ -1,3 +1,10 @@
+const L = MkI18n.withCommon({
+  nl: { title: 'Vier op een rij' },
+  en: { title: 'Connect 4' }
+});
+const tr = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
+MkI18n.init(L);
+
 let G = {
   board: [], // 7 cols x 6 rows
   names: ["Player 1", "Player 2"],
@@ -47,8 +54,9 @@ function buildSetup() {
     const dot = document.createElement('div'); dot.className = 'ndot'; dot.style.background = COLORS[i];
     const inp = document.createElement('input'); inp.className = 'ninp';
     inp.type = 'text'; 
-    inp.value = globalPlayers[i] || G.names[i];
-    inp.placeholder = `Player ${i+1}`;
+    inp.value = MkI18n.cleanName(globalPlayers[i]);
+    inp.dataset.playerPh = i;
+    inp.placeholder = MkI18n.playerName(i);
     row.appendChild(dot); row.appendChild(inp);
     nlist.appendChild(row);
   }
@@ -56,7 +64,7 @@ function buildSetup() {
 
 document.getElementById('start-btn').addEventListener('click', () => {
   const inputs = document.querySelectorAll('.ninp');
-  G.names = [...inputs].map((inp, i) => inp.value.trim() || `Player ${i+1}`);
+  G.names = [...inputs].map((inp, i) => inp.value.trim() || MkI18n.playerName(i));
   
   const globalPlayers = JSON.parse(localStorage.getItem('mkers_players') || '[]');
   for(let i=0; i<2; i++) globalPlayers[i] = G.names[i];
@@ -98,7 +106,7 @@ function renderBoard() {
   }
   updateUI();
   if(!G.over) {
-    showNotif(`${G.names[G.turn]}'s turn`, COLORS[G.turn]);
+    showNotif(tr('turn', { name: G.names[G.turn] }), COLORS[G.turn]);
   }
 }
 
@@ -176,12 +184,12 @@ function checkPostDrop(c, r) {
   } else if(checkTie()) {
     G.over = true;
     saveState();
-    setTimeout(() => showGameOver("Tie Game", "#999"), 800);
+    setTimeout(() => showGameOver(tr('tie'), "#999"), 800);
   } else {
     G.turn = 1 - G.turn;
     saveState();
     updateUI();
-    showNotif(`${G.names[G.turn]}'s turn`, COLORS[G.turn]);
+    showNotif(tr('turn', { name: G.names[G.turn] }), COLORS[G.turn]);
     G.locked = false;
   }
 }
@@ -251,7 +259,7 @@ function initApp() {
         for(let c=0; c<COLS; c++) {
           if(G.board[c].length < ROWS) { isTie = false; break; }
         }
-        showGameOver(isTie ? "Tie Game" : G.names[G.turn], isTie ? "#999" : COLORS[G.turn]);
+        showGameOver(isTie ? tr('tie') : G.names[G.turn], isTie ? "#999" : COLORS[G.turn]);
       }
     } catch(e) {
       buildSetup();
