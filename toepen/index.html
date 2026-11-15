@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Toepen</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../shared/css/reset.css"/>
+<link rel="stylesheet" href="../shared/css/components.css"/>
+<link rel="stylesheet" href="css/style.css"/>
+<script src="../shared/js/i18n.js" defer></script>
+<script src="js/logic.js" defer></script>
+<script src="js/main.js" defer></script>
+</head>
+<body>
+
+<div id="setup">
+  <div class="sbox">
+    <a href="/" class="back-link">‹ mkers.nl</a>
+    <h1 class="s-title">Toepen</h1>
+    <div class="s-sect">
+      <div class="s-lbl" data-i18n="players">Spelers</div>
+      <div class="stepper">
+        <button type="button" class="step-btn" id="cnt-minus" aria-label="−">−</button>
+        <span class="step-val" id="cnt-val">4</span>
+        <button type="button" class="step-btn" id="cnt-plus" aria-label="+">+</button>
+      </div>
+    </div>
+    <div class="s-sect">
+      <div class="s-lbl" data-i18n="names">Namen</div>
+      <div class="name-list" id="name-list"></div>
+    </div>
+    <div class="s-sect">
+      <div class="s-lbl" data-i18n="limit">Af bij</div>
+      <div class="cnt-row">
+        <button type="button" class="cnt" data-limit="10">10</button>
+        <button type="button" class="cnt on" data-limit="15">15</button>
+      </div>
+      <div class="s-hint" id="limit-hint"></div>
+    </div>
+    <button type="button" class="btn-start" id="start-btn" data-i18n="start">Start</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="hdr">
+    <a href="/" class="hdr-back" aria-label="mkers.nl">‹</a>
+    <span class="hdr-logo">Toepen</span>
+    <div class="hdr-right">
+      <span class="hdr-round" id="round-no"></span>
+      <button type="button" class="hdr-new" id="new-btn" data-i18n="newShort">Nieuw</button>
+    </div>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="round">
+    <div class="aan-banner" id="aan-banner" hidden></div>
+    <div class="round-top">
+      <div class="value-box">
+        <div class="value-lbl" data-i18n="worth">Ronde is waard</div>
+        <div class="value-row">
+          <button type="button" class="value-minus" id="val-minus" aria-label="−">−</button>
+          <span class="value-num" id="val-num">1</span>
+        </div>
+      </div>
+      <button type="button" class="toep-btn" id="toep-btn">Toep +1</button>
+    </div>
+    <div class="round-hint" id="round-hint"></div>
+    <div class="round-actions">
+      <button type="button" class="undo-btn" id="undo-btn" data-i18n="undo">Ongedaan maken</button>
+      <button type="button" class="save-btn" id="save-btn" data-i18n="save">Ronde opslaan</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<div class="end" id="end" hidden>
+  <div class="end-box">
+    <div class="end-title" id="end-title"></div>
+    <div class="end-list" id="end-list"></div>
+    <button type="button" class="btn-start" id="again-btn" data-i18n="again">Nieuw spel</button>
+    <button type="button" class="btn-ghost" id="others-btn" data-i18n="others">Andere spelers</button>
+    <button type="button" class="btn-ghost" id="end-undo" data-i18n="undoLast">Laatste ronde terugdraaien</button>
+  </div>
+</div>
+
+</body>
+</html>
