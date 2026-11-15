@@ -56,8 +56,12 @@
     var a = active(s);
     if (a.length > 1) return { over: false, winner: null };
     if (a.length === 1) return { over: true, winner: a[0] };
-    var min = Math.min.apply(null, s.players.map(function (p) { return p.points; }));
-    var low = s.players.filter(function (p) { return p.points === min; });
+    // Everyone is out: only players who were still in before the last round compete.
+    var last = s.rounds.length ? s.rounds[s.rounds.length - 1].changes : {};
+    var contenders = s.players.filter(function (p) { return p.points - (Number(last[p.id]) || 0) < s.limit; });
+    if (!contenders.length) contenders = s.players;
+    var min = Math.min.apply(null, contenders.map(function (p) { return p.points; }));
+    var low = contenders.filter(function (p) { return p.points === min; });
     return { over: true, winner: low.length === 1 ? low[0] : null };
   }
 

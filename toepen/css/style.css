@@ -13,7 +13,7 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .s-hint { font-size: .72rem; color: #999; margin-top: .5rem; line-height: 1.4; }
 
 /* App shell */
-#app { background: #f0ede8; }
+#app { background: #f0ede8; height: 100vh; height: 100dvh; } /* dvh keeps the round panel above Safari's toolbar */
 .hdr-back { font-size: 1.4rem; color: #bbb; text-decoration: none; margin-right: .5rem; line-height: 1; }
 .hdr-back:hover { color: #111; }
 .hdr .hdr-logo { flex: 1; }

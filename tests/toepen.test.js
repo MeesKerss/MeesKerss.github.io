@@ -73,6 +73,18 @@ test('result: everyone out in the same round -> fewest points wins, tie is a dra
   assert.deepStrictEqual(T.result(t), { over: true, winner: null });
 });
 
+test('result: earlier-out players never win the everyone-out tie-break', () => {
+  const setup = () => {
+    let s = T.newGame(['a', 'b', 'c'], 15);
+    s = T.applyRound(s, { [id(s, 'a')]: 15 });
+    return T.applyRound(s, { [id(s, 'b')]: 14, [id(s, 'c')]: 14 });
+  };
+  let s = T.applyRound(setup(), { 1: 3, 2: 2 }); // b 17, c 16; a sits on 15
+  assert.strictEqual(T.result(s).winner.name, 'c');
+  s = T.applyRound(setup(), { 1: 2, 2: 1 }); // b 16, c 15 ties a's 15
+  assert.strictEqual(T.result(s).winner.name, 'c');
+});
+
 test('loadState validates input', () => {
   assert.strictEqual(T.loadState('garbage'), null);
   assert.strictEqual(T.loadState(null), null);
