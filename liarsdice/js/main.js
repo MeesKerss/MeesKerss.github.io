@@ -1,6 +1,24 @@
+const L = MkI18n.withCommon({
+  nl: { title: "Blufpoker",
+    peek: 'Ingedrukt houden om te kijken', rollDice: 'Gooien', quantity: 'Aantal', face: 'Ogen',
+    liar: 'Bluf!', placeBid: 'Bieden', nextRound: 'Volgende ronde',
+    newRound: 'Nieuwe ronde. {name} begint met bieden.', bidWord: 'biedt', resolving: 'Uitdaging wordt bekeken…',
+    safe: 'Er liggen {count} × {face}. Het bod klopte! {name} verliest een steen.',
+    caught: 'Er liggen maar {count} × {face}. {name} verliest een steen!',
+    die1: '{n} steen', diceN: '{n} stenen' },
+  en: { title: "Liar's Dice",
+    peek: 'Hold to Peek', rollDice: 'Roll Dice', quantity: 'Quantity', face: 'Face',
+    liar: 'Call Liar!', placeBid: 'Place Bid', nextRound: 'Next Round',
+    newRound: 'New Round. {name} starts the bidding.', bidWord: 'bid', resolving: 'Resolving challenge...',
+    safe: 'There are {count} × {face}. Bid was safe! {name} loses a die.',
+    caught: 'There are only {count} × {face}. {name} loses a die!',
+    die1: '{n} dice', diceN: '{n} dice' }
+});
+const tx = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
+MkI18n.init(L);
+
 // --- Data & State ---
 const COLORS = ['#d97706','#2563eb','#16a34a','#dc2626'];
-const DEFAULTS = ['Player 1','Player 2','Player 3','Player 4'];
 const PIPS = {
   1:[4], 2:[2,6], 3:[2,4,6],
   4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]
@@ -271,7 +289,7 @@ const FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
 function updateUI() {
   // Header
   const p = G.players[G.turn];
-  document.getElementById('h-player').textContent = p.name + "'s turn";
+  document.getElementById('h-player').textContent = tx('turn', { name: p.name });
   document.getElementById('h-player').style.color = p.color;
 
   // Score strip (Dice remaining)
@@ -286,7 +304,7 @@ function updateUI() {
           <div class="p-dot" style="background:${player.color}"></div>
           <span class="p-name ${elim}">${player.name}</span>
         </div>
-        <span class="p-val ${elim}">${player.dice} dice</span>
+        <span class="p-val ${elim}">${tx(player.dice === 1 ? 'die1' : 'diceN', { n: player.dice })}</span>
       </div>
     `;
   });
@@ -295,17 +313,17 @@ function updateUI() {
   const banner = document.getElementById('phase-banner');
   if(G.phase === 'bidding') {
     if(!G.currentBid) {
-      banner.textContent = `New Round. ${p.name} starts the bidding.`;
+      banner.textContent = tx('newRound', { name: p.name });
       banner.style.background = '#fff';
       banner.style.color = '#111';
     } else {
       const bidder = G.players[G.currentBid.pIdx];
-      banner.innerHTML = `<span><span style="color:${bidder.color}">${bidder.name}</span> bid <strong>${G.currentBid.q} &times; <span class="dice-font">${FACES[G.currentBid.f-1]}</span></strong></span>`;
+      banner.innerHTML = `<span><span style="color:${bidder.color}">${bidder.name}</span> ${tx('bidWord')} <strong>${G.currentBid.q} &times; <span class="dice-font">${FACES[G.currentBid.f-1]}</span></strong></span>`;
       banner.style.background = '#fffbeb';
       banner.style.color = '#111';
     }
   } else if (G.phase === 'reveal') {
-    banner.innerHTML = G.revealMessage || `Resolving challenge...`;
+    banner.innerHTML = G.revealMessage || tx('resolving');
   }
 
   // Controls
@@ -394,11 +412,11 @@ document.getElementById('btn-liar').onclick = () => {
   let loserIdx;
   if(diff >= 0) {
     // Bid was true! Caller loses a die.
-    G.revealMessage = `<span>There are ${count} &times; <span class="dice-font">${FACES[targetFace-1]}</span>. Bid was safe! <span style="color:${caller.color}">${caller.name}</span> loses a die.</span>`;
+    G.revealMessage = `<span>${tx('safe', { count, face: `<span class="dice-font">${FACES[targetFace-1]}</span>`, name: `<span style="color:${caller.color}">${caller.name}</span>` })}</span>`;
     loserIdx = G.turn;
   } else {
     // Bid was false! Bidder loses a die.
-    G.revealMessage = `<span>There are only ${count} &times; <span class="dice-font">${FACES[targetFace-1]}</span>. <span style="color:${bidder.color}">${bidder.name}</span> loses a die!</span>`;
+    G.revealMessage = `<span>${tx('caught', { count, face: `<span class="dice-font">${FACES[targetFace-1]}</span>`, name: `<span style="color:${bidder.color}">${bidder.name}</span>` })}</span>`;
     loserIdx = G.currentBid.pIdx;
   }
 
@@ -462,7 +480,7 @@ function showOver() {
       <span class="over-med">${MEDALS[i]}</span>
       <div class="over-dot" style="background:${r.color}"></div>
       <span class="over-name">${r.name}</span>
-      <span class="over-score">${r.dice} dice</span>
+      <span class="over-score">${tx(r.dice === 1 ? 'die1' : 'diceN', { n: r.dice })}</span>
     </div>`).join('');
   document.getElementById('over').classList.add('on');
 }
@@ -475,8 +493,8 @@ function buildNames(n) {
     const row=document.createElement('div'); row.className='nrow';
     const dot=document.createElement('div'); dot.className='ndot'; dot.style.background=COLORS[i];
     const inp=document.createElement('input');
-    inp.className='ninp'; inp.type='text'; inp.value=globalPlayers[i] || DEFAULTS[i];
-    inp.placeholder=DEFAULTS[i]; inp.maxLength=16;
+    inp.className='ninp'; inp.type='text'; inp.value=MkI18n.cleanName(globalPlayers[i]);
+    inp.dataset.playerPh=i; inp.placeholder=MkI18n.playerName(i); inp.maxLength=16;
     row.appendChild(dot); row.appendChild(inp); el.appendChild(row);
   }
 }

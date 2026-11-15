@@ -1,6 +1,12 @@
+const L = MkI18n.withCommon({
+  nl: { title: "Kalaha" },
+  en: { title: "Mancala" }
+});
+const tx = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
+MkI18n.init(L);
+
 // --- Data & State ---
 const COLORS = ['#d97706','#2563eb']; // Player 1, Player 2
-const DEFAULTS = ['Player 1','Player 2'];
 
 let G;
 function saveState() {
@@ -84,7 +90,7 @@ function updateUI() {
   document.getElementById('banner-0').classList.toggle('active', G.turn === 0);
   document.getElementById('banner-1').classList.toggle('active', G.turn === 1);
   
-  document.getElementById('h-player').textContent = G.players[G.turn].name + "'s turn";
+  document.getElementById('h-player').textContent = tx('turn', { name: G.players[G.turn].name });
   document.getElementById('h-player').style.color = G.players[G.turn].color;
 
   // Labels and interactiveness
@@ -279,8 +285,8 @@ function buildNames(n) {
     const row=document.createElement('div'); row.className='nrow';
     const dot=document.createElement('div'); dot.className='ndot'; dot.style.background=COLORS[i];
     const inp=document.createElement('input');
-    inp.className='ninp'; inp.type='text'; inp.value=globalPlayers[i] || DEFAULTS[i];
-    inp.placeholder=DEFAULTS[i]; inp.maxLength=16;
+    inp.className='ninp'; inp.type='text'; inp.value=MkI18n.cleanName(globalPlayers[i]);
+    inp.dataset.playerPh=i; inp.placeholder=MkI18n.playerName(i); inp.maxLength=16;
     row.appendChild(dot); row.appendChild(inp); el.appendChild(row);
   }
 }

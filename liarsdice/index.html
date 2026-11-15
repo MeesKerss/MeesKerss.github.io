@@ -11,15 +11,17 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
 <script src="../shared/js/audio.js" defer></script>
+<script src="../shared/js/i18n.js" defer></script>
 <script src="js/main.js" defer></script>
 </head>
 <body>
 
 <div id="setup">
   <div class="sbox">
-    <h1 class="s-title">Liar's Dice</h1>
+    <div class="lang-corner" data-lang-toggle></div>
+    <h1 class="s-title" data-i18n="title">Liar's Dice</h1>
     <div class="s-sect">
-      <div class="s-lbl">Players</div>
+      <div class="s-lbl" data-i18n="players">Players</div>
       <div class="cnt-row" id="player-btns">
         <button class="cnt on" data-n="2">2</button>
         <button class="cnt" data-n="3">3</button>
@@ -27,21 +29,21 @@
       </div>
     </div>
     <div class="s-sect">
-      <div class="s-lbl">Names</div>
+      <div class="s-lbl" data-i18n="names">Names</div>
       <div class="name-list" id="name-list"></div>
     </div>
-    <button class="btn-start" id="start-btn">Start Game</button>
+    <button class="btn-start" id="start-btn" data-i18n="start">Start Game</button>
   </div>
 </div>
 
 <div id="app">
   <div class="hdr">
-    <span class="hdr-logo">Liar's Dice</span>
+    <span class="hdr-logo" data-i18n="title">Liar's Dice</span>
     <div class="hdr-right">
       <div class="hdr-info">
         <span class="hdr-player" id="h-player"></span>
       </div>
-      <button id="btn-restart" class="hdr-btn" title="Restart Game">↺</button>
+      <button id="btn-restart" class="hdr-btn" title="Restart Game" data-i18n-title="restart">↺</button>
     </div>
   </div>
   
@@ -57,20 +59,20 @@
     <!-- 3D Canvas sits here, taking up the center -->
     <div id="dice-container"></div>
     <div id="peek-overlay" class="peek-overlay">
-      <span class="peek-txt">Hold to Peek</span>
+      <span class="peek-txt" data-i18n="peek">Hold to Peek</span>
     </div>
   </div>
 
   <div class="controls" id="controls">
     <!-- Contextual controls based on phase -->
     <div id="ctrl-roll" style="display:none;">
-      <button class="btn-primary" id="btn-roll">Roll Dice</button>
+      <button class="btn-primary" id="btn-roll" data-i18n="rollDice">Roll Dice</button>
     </div>
     
     <div id="ctrl-bid" style="display:none;">
       <div class="bid-inputs">
         <div class="bid-col">
-          <label>Quantity</label>
+          <label data-i18n="quantity">Quantity</label>
           <div class="stepper">
             <button id="btn-q-down">-</button>
             <span id="bid-q">1</span>
@@ -78,7 +80,7 @@
           </div>
         </div>
         <div class="bid-col">
-          <label>Face</label>
+          <label data-i18n="face">Face</label>
           <div class="stepper">
             <button id="btn-f-down">-</button>
             <span id="bid-f" class="dice-font">⚀</span>
@@ -87,13 +89,13 @@
         </div>
       </div>
       <div class="bid-actions">
-        <button class="btn-secondary" id="btn-liar">Call Liar!</button>
-        <button class="btn-primary" id="btn-submit-bid">Place Bid</button>
+        <button class="btn-secondary" id="btn-liar" data-i18n="liar">Call Liar!</button>
+        <button class="btn-primary" id="btn-submit-bid" data-i18n="placeBid">Place Bid</button>
       </div>
     </div>
 
     <div id="ctrl-reveal" style="display:none;">
-      <button class="btn-primary" id="btn-next-round">Next Round</button>
+      <button class="btn-primary" id="btn-next-round" data-i18n="nextRound">Next Round</button>
     </div>
   </div>
 </div>
@@ -104,9 +106,9 @@
 </div>
 
 <div id="over">
-  <h2 class="over-title">Game Over</h2>
+  <h2 class="over-title" data-i18n="gameOver">Game Over</h2>
   <div class="over-card" id="over-card"></div>
-  <button class="btn-again" id="btn-play-again">Play Again</button>
+  <button class="btn-again" id="btn-play-again" data-i18n="playAgain">Play Again</button>
 </div>
 
 </body>
