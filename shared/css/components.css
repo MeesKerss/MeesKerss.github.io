@@ -1,6 +1,6 @@
 /* Setup */
 #setup{position:fixed;inset:0;background:#f0ede8;z-index:200;display:flex;align-items:center;justify-content:center;padding:1.5rem}
-.sbox{background:#fff;border-radius:20px;padding:2.25rem;width:100%;max-width:360px;box-shadow:0 4px 40px rgba(0,0,0,.08)}
+.sbox{position:relative;background:#fff;border-radius:20px;padding:2.25rem;width:100%;max-width:360px;box-shadow:0 4px 40px rgba(0,0,0,.08)}
 .s-title{font-size:1.7rem;font-weight:800;letter-spacing:-.02em;margin-bottom:2rem}
 .s-sect{margin-bottom:1.5rem}
 .s-lbl{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#bbb;margin-bottom:.55rem}
