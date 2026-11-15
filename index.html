@@ -291,19 +291,53 @@ html, body {
 
 /* ─── Dropdown groups ───────────────────────────── */
 
+/* A dropdown looks like a small stack of cards: it holds several things.
+   A plain row (colour stripe + dot + ›) goes straight to a game. */
+
+.group-stack {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: 14px;
+  transition: margin-bottom 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.group-stack::before,
+.group-stack::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  background: #fff;
+  border: 1.5px solid #e8e5e0;
+  border-radius: 12px;
+  transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s;
+}
+
+.group-stack::before { left: 8px; right: 8px; top: 0; bottom: -7px; border-color: #dedad3; }
+.group-stack::after  { left: 16px; right: 16px; top: 0; bottom: -14px; background: #f7f5f1; border-color: #dedad3; }
+
+.group.open .group-stack { margin-bottom: 0; }
+.group.open .group-stack::before,
+.group.open .group-stack::after { opacity: 0; transform: translateY(-8px); }
+
 .group-head {
   width: 100%;
   font: inherit;
   text-align: left;
   cursor: pointer;
+  border-left-width: 1.5px;
 }
 
+.group-head .g-title { font-size: 1rem; font-weight: 800; }
+
 .group-head .row-arrow {
+  font-size: 1.15rem;
+  color: #999;
+  transform: rotate(90deg);
   transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .group.open .group-head .row-arrow {
-  transform: rotate(90deg);
+  transform: rotate(-90deg);
 }
 
 .group-body {
@@ -338,7 +372,10 @@ html, body {
 .group-inner .g-title { font-size: 0.88rem; }
 
 .no-anim .group-body,
-.no-anim .row-arrow { transition: none !important; }
+.no-anim .row-arrow,
+.no-anim .group-stack,
+.no-anim .group-stack::before,
+.no-anim .group-stack::after { transition: none !important; }
 
 /* ─── Reduced motion ────────────────────────────── */
 
@@ -381,14 +418,15 @@ html, body {
     <div class="game-list no-anim">
 
       <div class="group" data-group="phone">
-        <button type="button" class="game-row group-head" style="--accent: #111" aria-expanded="false">
-          <div class="row-dot"></div>
-          <div class="row-info">
-            <div class="g-title" data-i18n="phone">1 phone games</div>
-            <div class="g-players" data-count="games"></div>
-          </div>
-          <span class="row-arrow">›</span>
-        </button>
+        <div class="group-stack">
+          <button type="button" class="game-row group-head" aria-expanded="false">
+            <div class="row-info">
+              <div class="g-title" data-i18n="phone">1 phone games</div>
+              <div class="g-players" data-count="games"></div>
+            </div>
+            <span class="row-arrow">›</span>
+          </button>
+        </div>
         <div class="group-body">
           <div class="group-inner">
             <a href="/yahtzee/" class="game-row" style="--accent: #d97706"><div class="row-dot"></div><div class="row-info"><div class="g-title">Yahtzee</div><div class="g-players" data-i18n="p14">1–4 Players</div></div><span class="row-arrow">›</span></a>
@@ -406,14 +444,15 @@ html, body {
       </div>
 
       <div class="group" data-group="helpers">
-        <button type="button" class="game-row group-head" style="--accent: #b45309" aria-expanded="false">
-          <div class="row-dot"></div>
-          <div class="row-info">
-            <div class="g-title" data-i18n="helpers">Score helpers</div>
-            <div class="g-players" data-count="helpers"></div>
-          </div>
-          <span class="row-arrow">›</span>
-        </button>
+        <div class="group-stack">
+          <button type="button" class="game-row group-head" aria-expanded="false">
+            <div class="row-info">
+              <div class="g-title" data-i18n="helpers">Score helpers</div>
+              <div class="g-players" data-count="helpers"></div>
+            </div>
+            <span class="row-arrow">›</span>
+          </button>
+        </div>
         <div class="group-body">
           <div class="group-inner">
             <a href="/toepen/" class="game-row" style="--accent: #b45309"><div class="row-dot"></div><div class="row-info"><div class="g-title">Toepen</div><div class="g-players" data-i18n="toepenSub">2–8 Players · Score counter</div></div><span class="row-arrow">›</span></a>
