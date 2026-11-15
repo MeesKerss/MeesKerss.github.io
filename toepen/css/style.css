@@ -29,9 +29,8 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .p-name span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .badge { font-size: .6rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: .15rem .45rem; border-radius: 50px; background: #dc2626; color: #fff; }
 .badge.out { background: #111; }
-.bar { height: 4px; background: #f0ede8; border-radius: 4px; margin-top: .4rem; overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--c); border-radius: 4px; transition: width .3s; }
-.prow.aan .bar i { background: #dc2626; }
+.tally { display: block; margin-top: .35rem; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; }
+.prow.aan .tally { stroke: #dc2626; }
 .p-pts { font-size: 1.35rem; font-weight: 800; min-width: 2.2ch; text-align: right; font-variant-numeric: tabular-nums; }
 .p-pts small { font-size: .65rem; color: #bbb; font-weight: 700; }
 /* +1 / −1 buttons */
@@ -61,5 +60,5 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 
 @media (prefers-reduced-motion: reduce) {
   .aan-banner { animation: none; }
-  .prow, .plus-btn, .bar i { transition: none; }
+  .prow, .plus-btn { transition: none; }
 }

@@ -120,6 +120,29 @@
     return list.slice(0, -1).join(', ') + ' ' + tr('and') + ' ' + list[list.length - 1];
   }
 
+  // Tally marks: groups of five, four upright strokes and a diagonal strike.
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  function tally(n) {
+    var STEP = 5, GROUP = 4 * STEP + 8, H = 18;
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'tally');
+    svg.setAttribute('height', H);
+    svg.setAttribute('width', Math.max(1, Math.ceil(n / 5)) * GROUP);
+    svg.setAttribute('aria-hidden', 'true');
+    function line(x1, y1, x2, y2) {
+      var l = document.createElementNS(SVG_NS, 'line');
+      l.setAttribute('x1', x1); l.setAttribute('y1', y1);
+      l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+      svg.appendChild(l);
+    }
+    for (var i = 0; i < n; i++) {
+      var g = Math.floor(i / 5), k = i % 5, x0 = g * GROUP + 2;
+      if (k < 4) line(x0 + k * STEP, 2, x0 + k * STEP, H - 2);
+      else line(x0 - 2, H - 4, x0 + 3 * STEP + 2, 4);
+    }
+    return svg;
+  }
+
   function renderBoard() {
     var board = $('board');
     board.innerHTML = '';
@@ -140,11 +163,7 @@
       if (isAan) name.appendChild(el('span', 'badge', tr('aanpakken')));
       if (isOut) name.appendChild(el('span', 'badge out', tr('out')));
       main.appendChild(name);
-      var bar = el('div', 'bar');
-      var fill = el('i');
-      fill.style.width = Math.min(100, (p.points / game.limit) * 100) + '%';
-      bar.appendChild(fill);
-      main.appendChild(bar);
+      main.appendChild(tally(Math.min(p.points, game.limit)));
       row.appendChild(main);
 
       var pts = el('div', 'p-pts');
