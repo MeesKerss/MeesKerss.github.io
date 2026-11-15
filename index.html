@@ -261,6 +261,85 @@ html, body {
   flex-shrink: 0;
 }
 
+/* ─── Language toggle ───────────────────────────── */
+
+.lang-toggle {
+  display: flex;
+  background: #f0ede8;
+  border-radius: 50px;
+  padding: 3px;
+}
+
+.lang-toggle button {
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border: 0;
+  background: transparent;
+  color: #999;
+  padding: 0.3rem 0.65rem;
+  border-radius: 50px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lang-toggle button.on {
+  background: #111;
+  color: #fff;
+}
+
+/* ─── Dropdown groups ───────────────────────────── */
+
+.group-head {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.group-head .row-arrow {
+  transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.group.open .group-head .row-arrow {
+  transform: rotate(90deg);
+}
+
+.group-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.group.open .group-body {
+  grid-template-rows: 1fr;
+}
+
+.group-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-left: 1rem;
+}
+
+.group.open .group-inner {
+  padding-top: 0.5rem;
+  padding-bottom: 0.25rem;
+}
+
+.group-inner .game-row {
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+}
+
+.group-inner .g-title { font-size: 0.88rem; }
+
+.no-anim .group-body,
+.no-anim .row-arrow { transition: none !important; }
+
 /* ─── Reduced motion ────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -293,105 +372,61 @@ html, body {
 
     <div class="hdr">
       <span class="hdr-logo">mkers.nl</span>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-lang="nl">NL</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
     </div>
 
-    <div class="game-list">
+    <div class="game-list no-anim">
 
-      <a href="/yahtzee/" class="game-row" style="--accent: #d97706">
-        <div class="row-dot"></div>
-        <div class="row-info">
-          <div class="g-title">Yahtzee</div>
-          <div class="g-players">1–4 Players</div>
+      <div class="group" data-group="phone">
+        <button type="button" class="game-row group-head" style="--accent: #111" aria-expanded="false">
+          <div class="row-dot"></div>
+          <div class="row-info">
+            <div class="g-title" data-i18n="phone">1 phone games</div>
+            <div class="g-players" data-count="games"></div>
+          </div>
+          <span class="row-arrow">›</span>
+        </button>
+        <div class="group-body">
+          <div class="group-inner">
+            <a href="/yahtzee/" class="game-row" style="--accent: #d97706"><div class="row-dot"></div><div class="row-info"><div class="g-title">Yahtzee</div><div class="g-players" data-i18n="p14">1–4 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/connect4/" class="game-row" style="--accent: #2563eb"><div class="row-dot"></div><div class="row-info"><div class="g-title">Connect 4</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/memory/" class="game-row" style="--accent: #16a34a"><div class="row-dot"></div><div class="row-info"><div class="g-title">Memory</div><div class="g-players" data-i18n="p24">2–4 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/dotsboxes/" class="game-row" style="--accent: #7c3aed"><div class="row-dot"></div><div class="row-info"><div class="g-title">Dots &amp; Boxes</div><div class="g-players" data-i18n="p24">2–4 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/liarsdice/" class="game-row" style="--accent: #dc2626"><div class="row-dot"></div><div class="row-info"><div class="g-title">Liar's Dice</div><div class="g-players" data-i18n="p24">2–4 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/mancala/" class="game-row" style="--accent: #0891b2"><div class="row-dot"></div><div class="row-info"><div class="g-title">Mancala</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/battleships/" class="game-row" style="--accent: #475569"><div class="row-dot"></div><div class="row-info"><div class="g-title">Battleships</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/farkle/" class="game-row" style="--accent: #65a30d"><div class="row-dot"></div><div class="row-info"><div class="g-title">Farkle</div><div class="g-players" data-i18n="p14">1–4 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/chess/" class="game-row" style="--accent: #1f2937"><div class="row-dot"></div><div class="row-info"><div class="g-title">Chess</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/checkers/" class="game-row" style="--accent: #db2777"><div class="row-dot"></div><div class="row-info"><div class="g-title">Checkers</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
+          </div>
         </div>
-        <span class="row-arrow">›</span>
-      </a>
+      </div>
 
-      <a href="/connect4/" class="game-row" style="--accent: #2563eb">
-        <div class="row-dot"></div>
-        <div class="row-info">
-          <div class="g-title">Connect 4</div>
-          <div class="g-players">2 Players</div>
+      <div class="group" data-group="helpers">
+        <button type="button" class="game-row group-head" style="--accent: #b45309" aria-expanded="false">
+          <div class="row-dot"></div>
+          <div class="row-info">
+            <div class="g-title" data-i18n="helpers">Score helpers</div>
+            <div class="g-players" data-count="helpers"></div>
+          </div>
+          <span class="row-arrow">›</span>
+        </button>
+        <div class="group-body">
+          <div class="group-inner">
+            <a href="/toepen/" class="game-row" style="--accent: #b45309"><div class="row-dot"></div><div class="row-info"><div class="g-title">Toepen</div><div class="g-players" data-i18n="toepenSub">2–8 Players · Score counter</div></div><span class="row-arrow">›</span></a>
+          </div>
         </div>
-        <span class="row-arrow">›</span>
-      </a>
+      </div>
 
-      <a href="/memory/" class="game-row" style="--accent: #16a34a">
-        <div class="row-dot"></div>
-        <div class="row-info">
-          <div class="g-title">Memory</div>
-          <div class="g-players">2–4 Players</div>
-        </div>
-        <span class="row-arrow">›</span>
-      </a>
-
-      <a href="/dotsboxes/" class="game-row" style="--accent: #7c3aed">
-        <div class="row-dot"></div>
-        <div class="row-info">
-          <div class="g-title">Dots &amp; Boxes</div>
-          <div class="g-players">2–4 Players</div>
-        </div>
-        <span class="row-arrow">›</span>
-      </a>
-
-      <a href="/liarsdice/" class="game-row" style="--accent: #dc2626">
-        <div class="row-dot"></div>
-        <div class="row-info">
-          <div class="g-title">Liar's Dice</div>
-          <div class="g-players">2–4 Players</div>
-        </div>
-        <span class="row-arrow">›</span>
-      </a>
-
-      <a href="/mancala/" class="game-row" style="--accent: #0891b2">
-        <div class="row-dot"></div>
-        <div class="row-info">
-          <div class="g-title">Mancala</div>
-          <div class="g-players">2 Players</div>
-        </div>
-        <span class="row-arrow">›</span>
-      </a>
-
-      <a href="/battleships/" class="game-row" style="--accent: #475569">
-        <div class="row-dot"></div>
-        <div class="row-info">
-          <div class="g-title">Battleships</div>
-          <div class="g-players">2 Players</div>
-        </div>
-        <span class="row-arrow">›</span>
-      </a>
-
-      <a href="/farkle/" class="game-row" style="--accent: #65a30d">
-        <div class="row-dot"></div>
-        <div class="row-info">
-          <div class="g-title">Farkle</div>
-          <div class="g-players">1–4 Players</div>
-        </div>
-        <span class="row-arrow">›</span>
-      </a>
-
-      <a href="/chess/" class="game-row" style="--accent: #1f2937">
-        <div class="row-dot"></div>
-        <div class="row-info">
-          <div class="g-title">Chess</div>
-          <div class="g-players">2 Players</div>
-        </div>
-        <span class="row-arrow">›</span>
-      </a>
-
-      <a href="/checkers/" class="game-row" style="--accent: #db2777">
-        <div class="row-dot"></div>
-        <div class="row-info">
-          <div class="g-title">Checkers</div>
-          <div class="g-players">2 Players</div>
-        </div>
-        <span class="row-arrow">›</span>
-      </a>
-
+      <!-- Bigger games: plain rows, new ones go below -->
       <a href="/spotthestop/" class="game-row" style="--accent: #4f46e5">
         <div class="row-dot"></div>
         <div class="row-info">
           <div class="g-title">Spot the Stop</div>
-          <div class="g-players">1 Player · Map quiz</div>
+          <div class="g-players" data-i18n="stopSub">1 Player · Map quiz</div>
         </div>
         <span class="row-arrow">›</span>
       </a>
@@ -409,6 +444,62 @@ html, body {
   </div>
 
 </div>
+
+<script src="/shared/js/i18n.js"></script>
+<script>
+(function () {
+  var DICT = {
+    en: { phone: '1 phone games', helpers: 'Score helpers', p2: '2 Players', p14: '1–4 Players', p24: '2–4 Players',
+          toepenSub: '2–8 Players · Score counter', stopSub: '1 Player · Map quiz',
+          games1: 'game', gamesN: 'games', helpers1: 'helper', helpersN: 'helpers' },
+    nl: { phone: 'Spellen op één telefoon', helpers: 'Scorehulpjes', p2: '2 spelers', p14: '1–4 spelers', p24: '2–4 spelers',
+          toepenSub: '2–8 spelers · Puntentelling', stopSub: '1 speler · Kaartquiz',
+          games1: 'spel', gamesN: 'spellen', helpers1: 'hulpje', helpersN: 'hulpjes' }
+  };
+  var OPEN_KEY = 'mkers-open';
+  var I = window.MkI18n;
+
+  function render() {
+    I.apply(DICT);
+    document.querySelectorAll('[data-count]').forEach(function (el) {
+      var n = el.closest('.group').querySelectorAll('.group-inner .game-row').length;
+      var k = el.getAttribute('data-count');
+      el.textContent = n + ' ' + I.t(DICT, n === 1 ? k + '1' : k + 'N');
+    });
+    document.querySelectorAll('[data-lang]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-lang') === I.getLang());
+    });
+  }
+
+  function setOpen(name) {
+    document.querySelectorAll('.group').forEach(function (g) {
+      var open = g.getAttribute('data-group') === name;
+      g.classList.toggle('open', open);
+      g.querySelector('.group-head').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    try { localStorage.setItem(OPEN_KEY, name || ''); } catch (e) {}
+  }
+
+  document.querySelectorAll('[data-lang]').forEach(function (b) {
+    b.addEventListener('click', function () { I.setLang(b.getAttribute('data-lang')); render(); });
+  });
+
+  document.querySelectorAll('.group-head').forEach(function (h) {
+    h.addEventListener('click', function () {
+      var g = h.closest('.group');
+      setOpen(g.classList.contains('open') ? '' : g.getAttribute('data-group'));
+    });
+  });
+
+  var saved = '';
+  try { saved = localStorage.getItem(OPEN_KEY) || ''; } catch (e) {}
+  render();
+  setOpen(saved);
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () { document.querySelector('.game-list').classList.remove('no-anim'); });
+  });
+})();
+</script>
 
 </body>
 </html>
