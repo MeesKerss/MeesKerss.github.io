@@ -6,10 +6,9 @@
 
   var DICT = {
     nl: {
-      players: 'Spelers', names: 'Namen', limit: 'Af bij', start: 'Start', newShort: 'Nieuw',
+      players: 'Spelers', names: 'Namen', start: 'Start', newShort: 'Nieuw',
       worth: 'Ronde is waard', undo: 'Ongedaan maken', save: 'Ronde opslaan', again: 'Nieuw spel',
       others: 'Andere spelers', undoLast: 'Laatste ronde terugdraaien', player: 'Speler',
-      limitHint: 'Op {n} punten sta je op aanpakken: elke ronde begint dan op 2.',
       round: 'Ronde {n}', aanpakken: 'Aanpakken', out: 'Af', fold: 'Gepast', lost: 'Verloren',
       aanOne: '{names} staat op aanpakken — nog één punt en het is voorbij. Deze ronde begint op 2.',
       aanMany: '{names} staan op aanpakken — nog één punt en het is voorbij. Deze ronde begint op 2.',
@@ -18,10 +17,9 @@
       confirmNew: 'Dit spel stoppen en opnieuw beginnen?', pts: 'pt'
     },
     en: {
-      players: 'Players', names: 'Names', limit: 'Out at', start: 'Start', newShort: 'New',
+      players: 'Players', names: 'Names', start: 'Start', newShort: 'New',
       worth: 'Round is worth', undo: 'Undo', save: 'Save round', again: 'New game',
       others: 'Other players', undoLast: 'Undo last round', player: 'Player',
-      limitHint: 'At {n} points you are on aanpakken: every round then starts at 2.',
       round: 'Round {n}', aanpakken: 'Aanpakken', out: 'Out', fold: 'Folded', lost: 'Lost',
       aanOne: '{names} is on aanpakken — one more point and it’s over. This round starts at 2.',
       aanMany: '{names} are on aanpakken — one more point and it’s over. This round starts at 2.',
@@ -51,7 +49,7 @@
   var game = null;              // ToepenLogic state
   var cur = null;               // { value, loser: id|null, folded: {id: pts} }
   var setupCount = 4;
-  var setupLimit = 15;
+  var LIMIT = 15;               // every game goes to 15
   var setupNames = [];
 
   function freshRound() {
@@ -59,7 +57,7 @@
   }
 
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ game: game, cur: cur, names: setupNames, limit: setupLimit })); }
+    try { localStorage.setItem(KEY, JSON.stringify({ game: game, cur: cur, names: setupNames })); }
     catch (e) { /* storage blocked: game just won't survive a reload */ }
   }
 
@@ -71,7 +69,6 @@
     if (!data) return;
     if (Array.isArray(data.names)) setupNames = data.names.filter(function (n) { return typeof n === 'string'; }).slice(0, 8);
     if (setupNames.length >= 2) setupCount = setupNames.length;
-    if (data.limit === 10 || data.limit === 15) setupLimit = data.limit;
     game = data.game ? T.loadState(JSON.stringify(data.game)) : null;
     if (!game) return;
     var c = data.cur;
@@ -105,14 +102,10 @@
       row.appendChild(inp);
       list.appendChild(row);
     }
-    document.querySelectorAll('[data-limit]').forEach(function (b) {
-      b.classList.toggle('on', Number(b.getAttribute('data-limit')) === setupLimit);
-    });
-    $('limit-hint').textContent = tr('limitHint', { n: setupLimit - 1 });
   }
 
   function startGame(names) {
-    game = T.newGame(names, setupLimit);
+    game = T.newGame(names, LIMIT);
     freshRound();
     save();
     showGame();
@@ -303,9 +296,6 @@
 
   $('cnt-minus').addEventListener('click', function () { if (setupCount > 2) { setupCount--; renderSetup(); } });
   $('cnt-plus').addEventListener('click', function () { if (setupCount < 8) { setupCount++; renderSetup(); } });
-  document.querySelectorAll('[data-limit]').forEach(function (b) {
-    b.addEventListener('click', function () { setupLimit = Number(b.getAttribute('data-limit')); renderSetup(); });
-  });
   $('start-btn').addEventListener('click', function () { startGame(namesFromSetup()); });
 
   $('toep-btn').addEventListener('click', function () { cur.value += 1; changed(); });
@@ -323,7 +313,6 @@
     showSetup();
   });
   $('again-btn').addEventListener('click', function () {
-    setupLimit = game.limit;
     startGame(game.players.map(function (p) { return p.name; }));
   });
   $('others-btn').addEventListener('click', function () {

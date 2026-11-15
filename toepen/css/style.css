@@ -10,7 +10,6 @@ button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparen
 .step-btn { width: 48px; height: 48px; border-radius: 9px; border: 1.5px solid #e8e5e0; font-size: 1.3rem; font-weight: 700; color: #111; background: #fff; }
 .step-btn:disabled { color: #ddd; cursor: default; }
 .step-val { min-width: 2ch; text-align: center; font-size: 1.4rem; font-weight: 800; }
-.s-hint { font-size: .72rem; color: #999; margin-top: .5rem; line-height: 1.4; }
 
 /* App shell */
 #app { background: #f0ede8; height: 100vh; height: 100dvh; } /* dvh keeps the round panel above Safari's toolbar */
