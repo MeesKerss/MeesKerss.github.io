@@ -11,15 +11,17 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
 <script src="../shared/js/audio.js" defer></script>
+<script src="../shared/js/i18n.js" defer></script>
 <script src="js/main.js" defer></script>
 </head>
 <body>
 
 <div id="setup">
   <div class="sbox">
-    <h1 class="s-title">Farkle</h1>
+    <div class="lang-corner" data-lang-toggle></div>
+    <h1 class="s-title" data-i18n="title">Farkle</h1>
     <div class="s-sect">
-      <div class="s-lbl">Players</div>
+      <div class="s-lbl" data-i18n="players">Players</div>
       <div class="cnt-row" id="player-btns">
         <button class="cnt" data-n="1">1</button>
         <button class="cnt on" data-n="2">2</button>
@@ -28,54 +30,54 @@
       </div>
     </div>
     <div class="s-sect">
-      <div class="s-lbl">Target Score</div>
+      <div class="s-lbl" data-i18n="target">Target Score</div>
       <div class="cnt-row" id="target-btns">
-        <button class="cnt" data-t="5000">5,000</button>
-        <button class="cnt on" data-t="10000">10,000</button>
+        <button class="cnt" data-t="5000" data-i18n="n5000">5,000</button>
+        <button class="cnt on" data-t="10000" data-i18n="n10000">10,000</button>
       </div>
     </div>
     <div class="s-sect">
-      <div class="s-lbl">Opening Score</div>
+      <div class="s-lbl" data-i18n="opening">Opening Score</div>
       <div class="cnt-row" id="open-btns">
-        <button class="cnt on" data-o="0">None</button>
+        <button class="cnt on" data-o="0" data-i18n="none">None</button>
         <button class="cnt" data-o="500">500</button>
       </div>
     </div>
     <div class="s-sect">
-      <div class="s-lbl">Names</div>
+      <div class="s-lbl" data-i18n="names">Names</div>
       <div class="name-list" id="name-list"></div>
     </div>
-    <button class="btn-start" id="start-btn">Start Game</button>
+    <button class="btn-start" id="start-btn" data-i18n="start">Start Game</button>
   </div>
 </div>
 
 <div id="app">
   <div class="hdr">
-    <span class="hdr-logo">Farkle</span>
+    <span class="hdr-logo" data-i18n="title">Farkle</span>
     <div class="hdr-right">
       <div class="hdr-info">
         <span class="hdr-player" id="h-player"></span>
         <span class="hdr-round" id="h-round"></span>
       </div>
-      <button id="btn-rules" class="hdr-btn hdr-q" title="Scoring">?</button>
-      <button id="btn-restart" class="hdr-btn" title="Restart Game">↺</button>
+      <button id="btn-rules" class="hdr-btn hdr-q" title="Scoring" data-i18n-title="scoring">?</button>
+      <button id="btn-restart" class="hdr-btn" title="Restart Game" data-i18n-title="restart">↺</button>
     </div>
   </div>
 
   <!-- Scoring reference, slides down under the header -->
   <div id="rules" class="rules">
     <div class="r-grid">
-      <span>Single 1</span><b>100</b>
-      <span>Single 5</span><b>50</b>
-      <span>Three 1s</span><b>1,000</b>
-      <span>Three of a kind</span><b>face × 100</b>
-      <span>Four of a kind</span><b>× 2</b>
-      <span>Five of a kind</span><b>× 3</b>
-      <span>Six of a kind</span><b>× 4</b>
-      <span>Straight 1–6</span><b>1,500</b>
-      <span>Three pairs</span><b>1,500</b>
+      <span data-i18n="r_s1">Single 1</span><b>100</b>
+      <span data-i18n="r_s5">Single 5</span><b>50</b>
+      <span data-i18n="r_t1">Three 1s</span><b data-i18n="n1000">1,000</b>
+      <span data-i18n="r_3k">Three of a kind</span><b data-i18n="r_face">face × 100</b>
+      <span data-i18n="r_4k">Four of a kind</span><b>× 2</b>
+      <span data-i18n="r_5k">Five of a kind</span><b>× 3</b>
+      <span data-i18n="r_6k">Six of a kind</span><b>× 4</b>
+      <span data-i18n="r_str">Straight 1–6</span><b data-i18n="n1500">1,500</b>
+      <span data-i18n="r_3p">Three pairs</span><b data-i18n="n1500">1,500</b>
     </div>
-    <p class="r-note">Keep at least one scoring die every roll. Bank to save your turn, or roll the rest and risk it all. No scoring dice = Farkle, turn points lost. Score all six dice and you get to roll all six again.</p>
+    <p class="r-note" data-i18n="r_note">Keep at least one scoring die every roll. Bank to save your turn, or roll the rest and risk it all. No scoring dice = Farkle, turn points lost. Score all six dice and you get to roll all six again.</p>
   </div>
 
   <div class="score-strip" id="score-strip"></div>
@@ -89,19 +91,19 @@
   <div class="turn-panel">
     <div class="tp-stats">
       <div class="tp-stat">
-        <span class="tp-lbl">Turn</span>
+        <span class="tp-lbl" data-i18n="turnLbl">Turn</span>
         <span class="tp-val" id="turn-pts">0</span>
       </div>
       <div class="tp-plus">+</div>
       <div class="tp-stat">
-        <span class="tp-lbl">Selected</span>
+        <span class="tp-lbl" data-i18n="selected">Selected</span>
         <span class="tp-val sel" id="sel-pts">0</span>
       </div>
     </div>
     <div class="tp-hint" id="hint"></div>
     <div class="tp-btns">
-      <button class="btn-roll" id="roll-btn">Roll</button>
-      <button class="btn-bank" id="bank-btn" disabled>Bank</button>
+      <button class="btn-roll" id="roll-btn" data-i18n="roll">Roll</button>
+      <button class="btn-bank" id="bank-btn" disabled data-i18n="bank">Bank</button>
     </div>
   </div>
 </div>
@@ -112,9 +114,9 @@
 </div>
 
 <div id="over">
-  <h2 class="over-title">Game Over</h2>
+  <h2 class="over-title" data-i18n="gameOver">Game Over</h2>
   <div class="over-card" id="over-card"></div>
-  <button class="btn-again" id="btn-play-again">Play Again</button>
+  <button class="btn-again" id="btn-play-again" data-i18n="playAgain">Play Again</button>
 </div>
 
 </body>

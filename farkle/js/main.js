@@ -1,6 +1,39 @@
+const L = MkI18n.withCommon({
+  nl: { title: "Farkle",
+    target: 'Doelscore', opening: 'Openingsscore', none: 'Geen', scoring: 'Puntentelling',
+    r_s1: 'Losse 1', r_s5: 'Losse 5', r_t1: 'Drie enen', r_3k: 'Drie gelijke', r_face: 'ogen × 100',
+    r_4k: 'Vier gelijke', r_5k: 'Vijf gelijke', r_6k: 'Zes gelijke', r_str: 'Straat 1–6', r_3p: 'Drie paren',
+    r_note: 'Houd elke worp minstens één scorende steen apart. Bank om je punten veilig te stellen, of gooi de rest en riskeer alles. Geen scorende stenen = Farkle: je beurtpunten zijn weg. Scoor je met alle zes stenen, dan mag je alle zes opnieuw gooien.',
+    turnLbl: 'Beurt', selected: 'Gekozen', roll: 'Gooien', rollAll: 'Alle 6 gooien 🔥', rollN: 'Gooi {n}', bank: 'Bank', bankN: 'Bank {n}',
+    keep: 'HOUDEN', lastTurn: '{name}: laatste beurt!', needSet: 'Houd eerst minstens één complete scorende set apart',
+    hotDice: 'Hot dice! Gooi alle zes opnieuw 🔥', farkleLost: 'Farkle! {name} verliest {n} punten', farkleNone: 'Farkle! Niets scoort',
+    needOpen: 'Je hebt {n} in één beurt nodig om op het bord te komen', banks: '{name} bankt {n}',
+    reached: '{name} heeft {n} gehaald!', finalRound: ' Laatste ronde', noScore: 'Die steen scoort niet',
+    hStart: 'Gooi om je beurt te beginnen', hStartOpen: 'Gooi om te beginnen. Je hebt {n} nodig om op het bord te komen',
+    hTap: 'Tik op scorende stenen om ze te houden', hSets: 'Kies alleen complete sets', hHot: 'Hot dice! Gooi alle zes opnieuw, of bank',
+    hBank: 'Bank het, of gooi door', offBoard: 'nog niet op het bord', turnsN: '{n} beurten',
+    n5000: '5.000', n10000: '10.000', n1000: '1.000', n1500: '1.500' },
+  en: { title: "Farkle",
+    target: 'Target Score', opening: 'Opening Score', none: 'None', scoring: 'Scoring',
+    r_s1: 'Single 1', r_s5: 'Single 5', r_t1: 'Three 1s', r_3k: 'Three of a kind', r_face: 'face × 100',
+    r_4k: 'Four of a kind', r_5k: 'Five of a kind', r_6k: 'Six of a kind', r_str: 'Straight 1–6', r_3p: 'Three pairs',
+    r_note: 'Keep at least one scoring die every roll. Bank to save your turn, or roll the rest and risk it all. No scoring dice = Farkle, turn points lost. Score all six dice and you get to roll all six again.',
+    turnLbl: 'Turn', selected: 'Selected', roll: 'Roll', rollAll: 'Roll all 6 🔥', rollN: 'Roll {n}', bank: 'Bank', bankN: 'Bank {n}',
+    keep: 'KEEP', lastTurn: '{name}: last turn!', needSet: 'Keep at least one complete scoring set first',
+    hotDice: 'Hot dice! Roll all six again 🔥', farkleLost: 'Farkle! {name} loses {n} points', farkleNone: 'Farkle! Nothing scores',
+    needOpen: 'You need {n} in one turn to get on the board', banks: '{name} banks {n}',
+    reached: '{name} reached {n}!', finalRound: ' Final round', noScore: "That die doesn't score",
+    hStart: 'Roll to start your turn', hStartOpen: 'Roll to start. You need {n} to get on the board',
+    hTap: 'Tap scoring dice to keep them', hSets: 'Select complete sets only', hHot: 'Hot dice! Roll all six again, or bank',
+    hBank: 'Bank it, or keep rolling', offBoard: 'not on board', turnsN: '{n} turns',
+    n5000: '5,000', n10000: '10,000', n1000: '1,000', n1500: '1,500' }
+});
+const tx = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
+MkI18n.init(L);
+const loc = () => MkI18n.getLang() === 'nl' ? 'nl-NL' : 'en-US';
+
 // --- Data & State ---
 const COLORS   = ['#d97706','#2563eb','#16a34a','#dc2626'];
-const DEFAULTS = ['Player 1','Player 2','Player 3','Player 4'];
 const MEDALS   = ['🥇','🥈','🥉','4️⃣'];
 const PIPS = {
   1:[4], 2:[2,6], 3:[2,4,6],
@@ -102,7 +135,7 @@ function nextTurn() {
   resetDiceMeshes();
   updateUI();
   const p = G.players[G.cur];
-  showNotif(G.finalFrom !== null ? `${p.name}: last turn!` : `${p.name}'s turn`, p.color);
+  showNotif(G.finalFrom !== null ? tx('lastTurn', { name: p.name }) : tx('turn', { name: p.name }), p.color);
 }
 
 // --- Audio (game specific) ---
@@ -237,7 +270,7 @@ function init3D() {
   const tagLayer = document.getElementById('tag-layer');
   tagEls = Array.from({length: N_DICE}, () => {
     const t = document.createElement('div');
-    t.className = 'htag'; t.textContent = 'KEEP';
+    t.className = 'htag'; t.textContent = tx('keep');
     tagLayer.appendChild(t);
     return t;
   });
@@ -432,14 +465,14 @@ async function doRoll() {
 
   if(G.rolled) {
     const s = selection();
-    if(!s.valid) { sndError(); setHint('Keep at least one complete scoring set first', true); return; }
+    if(!s.valid) { sndError(); setHint(tx('needSet'), true); return; }
     G.turnPts += s.pts;
     s.idxs.forEach(i => G.state[i] = 'kept');
     bump('turn-pts');
     if(G.state.every(st => st === 'kept')) {
       G.state = new Array(N_DICE).fill('free');
       sndHot();
-      showNotif('Hot dice! Roll all six again 🔥', G.players[G.cur].color);
+      showNotif(tx('hotDice'), G.players[G.cur].color);
       diceMeshes.forEach((d, i) => d.mesh.material = matsFor(i));
     } else {
       s.idxs.forEach(i => diceMeshes[i].mesh.material = matsFor(i));
@@ -486,7 +519,7 @@ function farkle() {
   sndError();
   setTimeout(() => sndError(), 140);
   dcEl.classList.remove('farkle'); void dcEl.offsetWidth; dcEl.classList.add('farkle');
-  showNotif(lost > 0 ? `Farkle! ${p.name} loses ${lost.toLocaleString()} points` : `Farkle! Nothing scores`, p.color, true);
+  showNotif(lost > 0 ? tx('farkleLost', { name: p.name, n: lost.toLocaleString(loc()) }) : tx('farkleNone'), p.color, true);
   setTimeout(nextTurn, 2400);
 }
 
@@ -494,11 +527,11 @@ function bank() {
   if(!G || !G.rolled || G.rolling || G.pendingNext || G.over) return;
   initAudio();
   const s = selection();
-  if(!s.valid) { sndError(); setHint('Keep at least one complete scoring set first', true); return; }
+  if(!s.valid) { sndError(); setHint(tx('needSet'), true); return; }
   const total = G.turnPts + s.pts;
   if(!G.onBoard[G.cur] && total < G.opening) {
     sndError();
-    setHint(`You need ${G.opening} in one turn to get on the board`, true);
+    setHint(tx('needOpen', { n: G.opening }), true);
     return;
   }
   const p = G.players[G.cur];
@@ -506,10 +539,10 @@ function bank() {
   G.onBoard[G.cur] = true;
   G.pendingNext = true; // locks input until the turn changes
   sndScore();
-  let msg = `${p.name} banks ${total.toLocaleString()}`, delay = 1000;
+  let msg = tx('banks', { name: p.name, n: total.toLocaleString(loc()) }), delay = 1000;
   if(G.finalFrom === null && G.scores[G.cur] >= G.target) {
     G.finalFrom = G.cur;
-    msg = `${p.name} reached ${G.target.toLocaleString()}!${G.players.length > 1 ? ' Final round' : ''}`;
+    msg = tx('reached', { name: p.name, n: G.target.toLocaleString(loc()) }) + (G.players.length > 1 ? tx('finalRound') : '');
     delay = 1800;
   }
   saveState();
@@ -526,7 +559,7 @@ function toggleDie(i) {
     const candidates = idxWhere('free').concat(idxWhere('sel'));
     if(!scoringSet(candidates).has(i)) {
       sndError();
-      setHint("That die doesn't score", true);
+      setHint(tx('noScore'), true);
       return;
     }
     G.state[i] = 'sel';
@@ -559,11 +592,11 @@ function renderHint() {
   const s = selection();
   let msg = '';
   if(G.pendingNext || G.rolling) msg = '';
-  else if(!G.rolled) msg = G.onBoard[G.cur] ? 'Roll to start your turn' : `Roll to start. You need ${G.opening} to get on the board`;
-  else if(s.idxs.length === 0) msg = 'Tap scoring dice to keep them';
-  else if(!s.valid) { msg = 'Select complete sets only'; el.classList.add('warn'); }
-  else if(idxWhere('free').length === 0) msg = 'Hot dice! Roll all six again, or bank';
-  else msg = 'Bank it, or keep rolling';
+  else if(!G.rolled) msg = G.onBoard[G.cur] ? tx('hStart') : tx('hStartOpen', { n: G.opening });
+  else if(s.idxs.length === 0) msg = tx('hTap');
+  else if(!s.valid) { msg = tx('hSets'); el.classList.add('warn'); }
+  else if(idxWhere('free').length === 0) msg = tx('hHot');
+  else msg = tx('hBank');
   el.textContent = msg;
 }
 
@@ -575,9 +608,9 @@ function bump(id) {
 function updateUI() {
   const p = G.players[G.cur];
   const hPlayer = document.getElementById('h-player');
-  hPlayer.textContent = `${p.name}'s turn`;
+  hPlayer.textContent = tx('turn', { name: p.name });
   hPlayer.style.color = p.color;
-  document.getElementById('h-round').textContent = G.finalFrom !== null ? 'Final round' : `Round ${G.round}`;
+  document.getElementById('h-round').textContent = G.finalFrom !== null ? tx('finalRound').trim() : tx('round', { n: G.round });
 
   const strip = document.getElementById('score-strip');
   strip.innerHTML = '';
@@ -590,15 +623,15 @@ function updateUI() {
         <div class="p-dot" style="background:${pl.color}"></div>
         <span class="p-name">${pl.name}</span>
       </div>
-      <span class="p-val" style="color:${pl.color}">${G.scores[i].toLocaleString()}${G.onBoard[i] ? '' : ' <span class="off">not on board</span>'}</span>
+      <span class="p-val" style="color:${pl.color}">${G.scores[i].toLocaleString(loc())}${G.onBoard[i] ? '' : ' <span class="off">' + tx('offBoard') + '</span>'}</span>
     `;
     strip.appendChild(el);
   });
 
   const s = selection();
-  document.getElementById('turn-pts').textContent = G.turnPts.toLocaleString();
+  document.getElementById('turn-pts').textContent = G.turnPts.toLocaleString(loc());
   const selEl = document.getElementById('sel-pts');
-  selEl.textContent = s.valid ? s.pts.toLocaleString() : '0';
+  selEl.textContent = s.valid ? s.pts.toLocaleString(loc()) : '0';
   selEl.classList.toggle('bad', s.idxs.length > 0 && !s.valid);
 
   const rollBtn = document.getElementById('roll-btn');
@@ -608,9 +641,9 @@ function updateUI() {
   const hot = G.rolled && s.valid && remaining === 0;
   rollBtn.disabled = busy || (G.rolled && !s.valid);
   rollBtn.classList.toggle('hot', hot && !busy);
-  rollBtn.textContent = !G.rolled ? 'Roll' : hot ? 'Roll all 6 🔥' : `Roll ${remaining}`;
+  rollBtn.textContent = !G.rolled ? tx('roll') : hot ? tx('rollAll') : tx('rollN', { n: remaining });
   bankBtn.disabled = busy || !G.rolled || !s.valid;
-  bankBtn.textContent = s.valid && G.rolled ? `Bank ${(G.turnPts + s.pts).toLocaleString()}` : 'Bank';
+  bankBtn.textContent = s.valid && G.rolled ? tx('bankN', { n: (G.turnPts + s.pts).toLocaleString(loc()) }) : tx('bank');
 
   updateTags();
   renderHint();
@@ -639,7 +672,7 @@ function showOver() {
       <span class="over-med">${MEDALS[rank]}</span>
       <div class="over-dot" style="background:${r.p.color}"></div>
       <span class="over-name">${r.p.name}</span>
-      <span class="over-score">${solo ? `${G.turns[r.i]} turns` : r.t.toLocaleString()}</span>
+      <span class="over-score">${solo ? tx('turnsN', { n: G.turns[r.i] }) : r.t.toLocaleString(loc())}</span>
     </div>`).join('');
   document.getElementById('over').classList.add('on');
 }
@@ -655,8 +688,8 @@ function buildNames(n) {
     const row = document.createElement('div'); row.className = 'nrow';
     const dot = document.createElement('div'); dot.className = 'ndot'; dot.style.background = COLORS[i];
     const inp = document.createElement('input');
-    inp.className = 'ninp'; inp.type = 'text'; inp.value = globalPlayers[i] || DEFAULTS[i];
-    inp.placeholder = DEFAULTS[i]; inp.maxLength = 16;
+    inp.className = 'ninp'; inp.type = 'text'; inp.value = MkI18n.cleanName(globalPlayers[i]);
+    inp.dataset.playerPh = i; inp.placeholder = MkI18n.playerName(i); inp.maxLength = 16;
     row.appendChild(dot); row.appendChild(inp); el.appendChild(row);
   }
 }
@@ -691,7 +724,7 @@ document.getElementById('start-btn').addEventListener('click', () => {
   sndClick();
   newGame(names, curTarget, curOpening);
   showApp();
-  showNotif(`${G.players[0].name}'s turn`, G.players[0].color);
+  showNotif(tx('turn', { name: G.players[0].name }), G.players[0].color);
 });
 
 document.getElementById('roll-btn').addEventListener('click', doRoll);
