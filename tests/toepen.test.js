@@ -85,6 +85,30 @@ test('result: earlier-out players never win the everyone-out tie-break', () => {
   assert.strictEqual(T.result(s).winner.name, 'c');
 });
 
+test('adjust: +1 and -1 per player, never below 0, undo reverses it', () => {
+  let s = T.newGame(['a', 'b'], 15);
+  s = T.adjust(s, id(s, 'a'), 1);
+  s = T.adjust(s, id(s, 'a'), 1);
+  assert.deepStrictEqual(pts(s), [2, 0]);
+  s = T.adjust(s, id(s, 'a'), -1);
+  assert.deepStrictEqual(pts(s), [1, 0]);
+  const before = T.adjust(s, id(s, 'b'), -1);
+  assert.deepStrictEqual(pts(before), [1, 0]);
+  assert.strictEqual(before.rounds.length, s.rounds.length, 'a no-op -1 is not recorded');
+  s = T.undo(s);
+  assert.deepStrictEqual(pts(s), [2, 0]);
+});
+
+test('adjust: +1 on 14 knocks a player out and can end the game', () => {
+  let s = T.newGame(['a', 'b'], 15);
+  for (let i = 0; i < 14; i++) s = T.adjust(s, id(s, 'a'), 1);
+  assert.strictEqual(T.onAanpakken(s)[0].name, 'a');
+  s = T.adjust(s, id(s, 'a'), 1);
+  assert.deepStrictEqual(T.result(s), { over: true, winner: s.players[1] });
+  s = T.adjust(s, id(s, 'a'), -1);
+  assert.strictEqual(T.result(s).over, false);
+});
+
 test('loadState validates input', () => {
   assert.strictEqual(T.loadState('garbage'), null);
   assert.strictEqual(T.loadState(null), null);

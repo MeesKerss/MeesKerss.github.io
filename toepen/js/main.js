@@ -2,30 +2,27 @@
   var T = window.ToepenLogic;
   var I = window.MkI18n;
   var KEY = 'mkers-toepen';
+  var LIMIT = 15;               // every game goes to 15
   var COLORS = ['#d97706', '#2563eb', '#16a34a', '#7c3aed', '#dc2626', '#0891b2', '#db2777', '#475569'];
 
   var DICT = {
     nl: {
       players: 'Spelers', names: 'Namen', start: 'Start', newShort: 'Nieuw',
-      worth: 'Ronde is waard', undo: 'Ongedaan maken', save: 'Ronde opslaan', again: 'Nieuw spel',
-      others: 'Andere spelers', undoLast: 'Laatste ronde terugdraaien', player: 'Speler',
-      round: 'Ronde {n}', aanpakken: 'Aanpakken', out: 'Af', fold: 'Gepast', lost: 'Verloren',
-      aanOne: '{names} staat op aanpakken — nog één punt en het is voorbij. Deze ronde begint op 2.',
-      aanMany: '{names} staan op aanpakken — nog één punt en het is voorbij. Deze ronde begint op 2.',
-      and: 'en', hintPick: 'Tik op wie de ronde verloor. Gepast? Tik op “Gepast”.',
-      hintReady: 'Klaar? Sla de ronde op.', isOut: '{name} is af', wins: '{name} wint!', draw: 'Gelijkspel!',
-      confirmNew: 'Dit spel stoppen en opnieuw beginnen?', pts: 'pt'
+      again: 'Nieuw spel', others: 'Andere spelers', undoLast: 'Laatste punt terugdraaien', player: 'Speler',
+      aanpakken: 'Aanpakken', out: 'Af',
+      aanOne: '{names} staat op aanpakken — nog één punt en het is voorbij. Elke ronde begint nu op 2.',
+      aanMany: '{names} staan op aanpakken — nog één punt en het is voorbij. Elke ronde begint nu op 2.',
+      and: 'en', isOut: '{name} is af', wins: '{name} wint!', draw: 'Gelijkspel!',
+      confirmNew: 'Dit spel stoppen en opnieuw beginnen?', pts: 'pt', plus: '{name} +1', minus: '{name} −1'
     },
     en: {
       players: 'Players', names: 'Names', start: 'Start', newShort: 'New',
-      worth: 'Round is worth', undo: 'Undo', save: 'Save round', again: 'New game',
-      others: 'Other players', undoLast: 'Undo last round', player: 'Player',
-      round: 'Round {n}', aanpakken: 'Aanpakken', out: 'Out', fold: 'Folded', lost: 'Lost',
-      aanOne: '{names} is on aanpakken — one more point and it’s over. This round starts at 2.',
-      aanMany: '{names} are on aanpakken — one more point and it’s over. This round starts at 2.',
-      and: 'and', hintPick: 'Tap who lost the round. Folded? Tap “Folded”.',
-      hintReady: 'Done? Save the round.', isOut: '{name} is out', wins: '{name} wins!', draw: 'It’s a draw!',
-      confirmNew: 'Stop this game and start over?', pts: 'pt'
+      again: 'New game', others: 'Other players', undoLast: 'Undo last point', player: 'Player',
+      aanpakken: 'Aanpakken', out: 'Out',
+      aanOne: '{names} is on aanpakken — one more point and it’s over. Every round now starts at 2.',
+      aanMany: '{names} are on aanpakken — one more point and it’s over. Every round now starts at 2.',
+      and: 'and', isOut: '{name} is out', wins: '{name} wins!', draw: 'It’s a draw!',
+      confirmNew: 'Stop this game and start over?', pts: 'pt', plus: '{name} +1', minus: '{name} −1'
     }
   };
 
@@ -47,17 +44,11 @@
   /* ── State ─────────────────────────────────────── */
 
   var game = null;              // ToepenLogic state
-  var cur = null;               // { value, loser: id|null, folded: {id: pts} }
   var setupCount = 4;
-  var LIMIT = 15;               // every game goes to 15
   var setupNames = [];
 
-  function freshRound() {
-    cur = { value: T.startValue(game), loser: null, folded: {} };
-  }
-
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ game: game, cur: cur, names: setupNames })); }
+    try { localStorage.setItem(KEY, JSON.stringify({ game: game, names: setupNames })); }
     catch (e) { /* storage blocked: game just won't survive a reload */ }
   }
 
@@ -70,13 +61,6 @@
     if (Array.isArray(data.names)) setupNames = data.names.filter(function (n) { return typeof n === 'string'; }).slice(0, 8);
     if (setupNames.length >= 2) setupCount = setupNames.length;
     game = data.game ? T.loadState(JSON.stringify(data.game)) : null;
-    if (!game) return;
-    var c = data.cur;
-    if (c && typeof c.value === 'number' && c.value >= 1 && c.folded && typeof c.folded === 'object') {
-      cur = { value: Math.round(c.value), loser: typeof c.loser === 'number' ? c.loser : null, folded: c.folded };
-    } else {
-      freshRound();
-    }
   }
 
   /* ── Setup screen ──────────────────────────────── */
@@ -106,7 +90,6 @@
 
   function startGame(names) {
     game = T.newGame(names, LIMIT);
-    freshRound();
     save();
     showGame();
   }
@@ -127,7 +110,7 @@
   function showGame() {
     $('setup').style.display = 'none';
     $('app').style.display = 'flex';
-    renderGame();
+    render();
   }
 
   /* ── Game screen ───────────────────────────────── */
@@ -135,10 +118,6 @@
   function joinNames(list) {
     if (list.length === 1) return list[0];
     return list.slice(0, -1).join(', ') + ' ' + tr('and') + ' ' + list[list.length - 1];
-  }
-
-  function roundHasPoints() {
-    return cur.loser !== null || Object.keys(cur.folded).length > 0;
   }
 
   function renderBoard() {
@@ -149,24 +128,11 @@
     game.players.forEach(function (p) {
       var isOut = p.points >= game.limit;
       var isAan = aanIds.indexOf(p.id) !== -1;
-      var isLoser = cur.loser === p.id;
-      var foldPts = cur.folded[p.id];
 
       var row = el('div', 'prow');
       row.style.setProperty('--c', COLORS[p.id % COLORS.length]);
       if (isOut) row.classList.add('out');
       if (isAan) row.classList.add('aan');
-      if (isLoser) row.classList.add('loser');
-      if (!isOut) {
-        row.setAttribute('role', 'button');
-        row.tabIndex = 0;
-        row.addEventListener('click', function (e) {
-          if (e.target.closest('button')) return;
-          cur.loser = cur.loser === p.id ? null : p.id;
-          if (cur.loser === p.id) delete cur.folded[p.id];
-          changed();
-        });
-      }
 
       var main = el('div', 'p-main');
       var name = el('div', 'p-name');
@@ -181,71 +147,40 @@
       main.appendChild(bar);
       row.appendChild(main);
 
-      var side = el('div', 'p-side');
-      if (!isOut) {
-        if (isLoser) {
-          side.appendChild(el('span', 'mark', tr('lost') + ' +' + cur.value));
-        } else if (foldPts != null) {
-          var ctl = el('div', 'fold-ctl');
-          var minus = el('button', '', '−');
-          minus.type = 'button';
-          minus.addEventListener('click', function () {
-            if (cur.folded[p.id] <= 1) delete cur.folded[p.id];
-            else cur.folded[p.id] -= 1;
-            changed();
-          });
-          var plus = el('button', '', '+');
-          plus.type = 'button';
-          plus.addEventListener('click', function () { cur.folded[p.id] += 1; changed(); });
-          ctl.appendChild(el('span', '', tr('fold')));
-          ctl.appendChild(minus);
-          ctl.appendChild(el('b', '', '+' + foldPts));
-          ctl.appendChild(plus);
-          side.appendChild(ctl);
-        } else {
-          var fb = el('button', 'fold-btn', tr('fold'));
-          fb.type = 'button';
-          fb.addEventListener('click', function () {
-            cur.folded[p.id] = Math.max(1, cur.value - 1);
-            changed();
-          });
-          side.appendChild(fb);
-        }
-      }
-      row.appendChild(side);
-
       var pts = el('div', 'p-pts');
       pts.appendChild(document.createTextNode(p.points));
       pts.appendChild(el('small', '', '/' + game.limit));
       row.appendChild(pts);
 
+      // −1 stays usable on an out player, to correct a mis-tap that knocked them out.
+      var minus = el('button', 'minus-btn', '−1');
+      minus.type = 'button';
+      minus.disabled = p.points === 0;
+      minus.setAttribute('aria-label', tr('minus', { name: p.name }));
+      minus.addEventListener('click', function () { change(p.id, -1); });
+      row.appendChild(minus);
+
+      var plus = el('button', 'plus-btn', '+1');
+      plus.type = 'button';
+      plus.disabled = isOut;
+      plus.setAttribute('aria-label', tr('plus', { name: p.name }));
+      plus.addEventListener('click', function () { change(p.id, 1); });
+      row.appendChild(plus);
+
       board.appendChild(row);
     });
   }
 
-  function renderRound() {
+  function renderBanner() {
     var aan = T.onAanpakken(game).map(function (p) { return p.name; });
     var banner = $('aan-banner');
     banner.hidden = aan.length === 0;
     if (aan.length) banner.textContent = tr(aan.length === 1 ? 'aanOne' : 'aanMany', { names: joinNames(aan) });
-    $('val-num').textContent = cur.value;
-    $('val-minus').disabled = cur.value <= T.startValue(game);
-    $('save-btn').disabled = !roundHasPoints();
-    $('undo-btn').disabled = game.rounds.length === 0;
-    $('round-hint').textContent = roundHasPoints() ? tr('hintReady') : tr('hintPick');
-    $('round-no').textContent = tr('round', { n: game.rounds.length + 1 });
   }
 
-  function renderGame() {
-    renderBoard();
-    renderRound();
-    renderOver();
-  }
-
-  function renderOver() {
+  function renderEnd() {
     var r = T.result(game);
-    var box = $('end');
-    box.hidden = !r.over;
+    $('end').hidden = !r.over;
     if (!r.over) return;
     $('end-title').textContent = r.winner ? tr('wins', { name: r.winner.name }) : tr('draw');
     var list = $('end-list');
@@ -258,9 +193,10 @@
     });
   }
 
-  function changed() {
-    save();
-    renderGame();
+  function render() {
+    renderBanner();
+    renderBoard();
+    renderEnd();
   }
 
   var toastTimer = null;
@@ -272,24 +208,13 @@
     toastTimer = setTimeout(function () { t.hidden = true; }, 2200);
   }
 
-  function saveRound() {
-    if (!roundHasPoints()) return;
-    var before = T.active(game).map(function (p) { return p.id; });
-    var changes = {};
-    Object.keys(cur.folded).forEach(function (id) { changes[id] = cur.folded[id]; });
-    if (cur.loser !== null) changes[cur.loser] = cur.value;
-    game = T.applyRound(game, changes);
-    var nowOut = game.players.filter(function (p) { return before.indexOf(p.id) !== -1 && p.points >= game.limit; });
-    freshRound();
-    changed();
-    if (nowOut.length && !T.result(game).over) toast(tr('isOut', { name: joinNames(nowOut.map(function (p) { return p.name; })) }));
-  }
-
-  function undoRound() {
-    if (!game.rounds.length) return;
-    game = T.undo(game);
-    freshRound();
-    changed();
+  function change(id, delta) {
+    var wasIn = T.active(game).some(function (p) { return p.id === id; });
+    game = T.adjust(game, id, delta);
+    save();
+    render();
+    var p = game.players.filter(function (x) { return x.id === id; })[0];
+    if (wasIn && p.points >= game.limit && !T.result(game).over) toast(tr('isOut', { name: p.name }));
   }
 
   /* ── Wiring ────────────────────────────────────── */
@@ -298,17 +223,14 @@
   $('cnt-plus').addEventListener('click', function () { if (setupCount < 8) { setupCount++; renderSetup(); } });
   $('start-btn').addEventListener('click', function () { startGame(namesFromSetup()); });
 
-  $('toep-btn').addEventListener('click', function () { cur.value += 1; changed(); });
-  $('val-minus').addEventListener('click', function () {
-    if (cur.value > T.startValue(game)) { cur.value -= 1; changed(); }
+  $('end-undo').addEventListener('click', function () {
+    game = T.undo(game);
+    save();
+    render();
   });
-  $('save-btn').addEventListener('click', saveRound);
-  $('undo-btn').addEventListener('click', undoRound);
-  $('end-undo').addEventListener('click', undoRound);
   $('new-btn').addEventListener('click', function () {
     if (game.rounds.length && !window.confirm(tr('confirmNew'))) return;
     game = null;
-    try { localStorage.removeItem(KEY); } catch (e) {}
     save();
     showSetup();
   });

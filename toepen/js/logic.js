@@ -44,6 +44,20 @@
     return n;
   }
 
+  // One tap: +1 or -1 for one player. Recorded so undo can reverse it; a -1 at 0 is a no-op.
+  function adjust(s, id, delta) {
+    var p = s.players.filter(function (x) { return x.id === id; })[0];
+    if (!p) return clone(s);
+    var actual = Math.max(0, p.points + delta) - p.points;
+    if (!actual) return clone(s);
+    var n = clone(s);
+    n.players.forEach(function (x) { if (x.id === id) x.points += actual; });
+    var changes = {};
+    changes[id] = actual;
+    n.rounds.push({ changes: changes });
+    return n;
+  }
+
   function undo(s) {
     if (!s.rounds.length) return clone(s);
     var last = s.rounds[s.rounds.length - 1];
@@ -79,7 +93,7 @@
   }
 
   var api = { newGame: newGame, active: active, onAanpakken: onAanpakken, startValue: startValue,
-    applyRound: applyRound, undo: undo, result: result, loadState: loadState };
+    applyRound: applyRound, adjust: adjust, undo: undo, result: result, loadState: loadState };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ToepenLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);
