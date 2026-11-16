@@ -9,51 +9,53 @@
 <link rel="stylesheet" href="../shared/css/components.css"/>
 <link rel="stylesheet" href="css/style.css"/>
 <script src="../shared/js/audio.js" defer></script>
+<script src="../shared/js/i18n.js" defer></script>
 <script src="js/main.js" defer></script>
 </head>
 <body>
 
 <div id="setup">
   <div class="sbox">
-    <h1 class="s-title">Battleships</h1>
+    <div class="lang-corner" data-lang-toggle></div>
+    <h1 class="s-title" data-i18n="title">Battleships</h1>
     <div class="s-sect">
-      <div class="s-lbl">Grid Size</div>
+      <div class="s-lbl" data-i18n="grid">Grid Size</div>
       <div class="cnt-row" id="grid-btns">
         <button class="cnt" data-s="8">8x8</button>
         <button class="cnt on" data-s="10">10x10</button>
       </div>
     </div>
     <div class="s-sect">
-      <div class="s-lbl">After a Hit</div>
+      <div class="s-lbl" data-i18n="afterHit">After a Hit</div>
       <div class="cnt-row" id="rule-btns">
-        <button class="cnt on" data-r="again">Fire again</button>
-        <button class="cnt" data-r="pass">Pass turn</button>
+        <button class="cnt on" data-r="again" data-i18n="fireAgain">Fire again</button>
+        <button class="cnt" data-r="pass" data-i18n="passTurn">Pass turn</button>
       </div>
     </div>
     <div class="s-sect">
-      <div class="s-lbl">Ships May Touch</div>
+      <div class="s-lbl" data-i18n="touch">Ships May Touch</div>
       <div class="cnt-row" id="touch-btns">
-        <button class="cnt on" data-t="no">No</button>
-        <button class="cnt" data-t="yes">Yes</button>
+        <button class="cnt on" data-t="no" data-i18n="no">No</button>
+        <button class="cnt" data-t="yes" data-i18n="yes">Yes</button>
       </div>
     </div>
     <div class="s-sect">
-      <div class="s-lbl">Names</div>
+      <div class="s-lbl" data-i18n="names">Names</div>
       <div class="name-list" id="name-list"></div>
     </div>
-    <button class="btn-start" id="start-btn">Start Game</button>
+    <button class="btn-start" id="start-btn" data-i18n="start">Start Game</button>
   </div>
 </div>
 
 <div id="app">
   <div class="hdr">
-    <span class="hdr-logo">Battleships</span>
+    <span class="hdr-logo" data-i18n="title">Battleships</span>
     <div class="hdr-right">
       <div class="hdr-info">
         <span class="hdr-player" id="h-player"></span>
         <span class="hdr-round" id="h-round"></span>
       </div>
-      <button id="btn-restart" class="hdr-btn" title="Restart Game">↺</button>
+      <button id="btn-restart" class="hdr-btn" title="Restart Game" data-i18n-title="restart">↺</button>
     </div>
   </div>
 
@@ -71,9 +73,9 @@
     <div id="place-ctrl" class="place-ctrl">
       <div class="chips" id="chips"></div>
       <div class="pc-row">
-        <button class="btn-ghost" id="btn-rotate">⟳ Rotate</button>
-        <button class="btn-ghost" id="btn-random">Random</button>
-        <button class="btn-pill" id="btn-done" disabled>Done</button>
+        <button class="btn-ghost" id="btn-rotate" data-i18n="rotate">⟳ Rotate</button>
+        <button class="btn-ghost" id="btn-random" data-i18n="random">Random</button>
+        <button class="btn-pill" id="btn-done" disabled data-i18n="done">Done</button>
       </div>
     </div>
 
@@ -82,11 +84,11 @@
       <!-- Covers your fleet so the other player can't glance at it; hold to peek -->
       <button type="button" class="peek-cover" id="peek-cover" aria-label="Hold to see your fleet">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
-        <span class="peek-title">Your fleet</span>
-        <span class="peek-sub">Hold to look</span>
+        <span class="peek-title" data-i18n="yourFleet">Your fleet</span>
+        <span class="peek-sub" data-i18n="holdLook">Hold to look</span>
       </button>
       <div class="own-map">
-        <div class="b-lbl">Your fleet</div>
+        <div class="b-lbl" data-i18n="yourFleet">Your fleet</div>
         <div class="board small" id="own-board"></div>
       </div>
       <div class="fleet-list" id="fleet-list"></div>
@@ -97,11 +99,11 @@
 <!-- Hand-off screen: hides everything between turns -->
 <div id="pass">
   <div class="sbox pass-box">
-    <div class="s-lbl">Pass the device to</div>
+    <div class="s-lbl" data-i18n="passTo">Pass the device to</div>
     <div class="pass-name" id="pass-name"></div>
     <div class="pass-sub" id="pass-sub"></div>
     <div class="pass-news" id="pass-news"></div>
-    <button class="btn-start" id="pass-btn">I'm ready</button>
+    <button class="btn-start" id="pass-btn" data-i18n="ready">I'm ready</button>
   </div>
 </div>
 
@@ -111,9 +113,9 @@
 </div>
 
 <div id="over">
-  <h2 class="over-title">Game Over</h2>
+  <h2 class="over-title" data-i18n="gameOver">Game Over</h2>
   <div class="over-card" id="over-card"></div>
-  <button class="btn-again" id="btn-play-again">Play Again</button>
+  <button class="btn-again" id="btn-play-again" data-i18n="playAgain">Play Again</button>
 </div>
 
 </body>

@@ -1,6 +1,32 @@
+const L = MkI18n.withCommon({
+  nl: { title: "Zeeslag",
+    grid: 'Speelveld', afterHit: 'Na een treffer', fireAgain: 'Nog eens schieten', passTurn: 'Beurt over',
+    touch: 'Schepen mogen raken', no: 'Nee', yes: 'Ja', rotate: '⟳ Draaien', random: 'Willekeurig', done: 'Klaar',
+    yourFleet: 'Jouw vloot', holdLook: 'Ingedrukt houden om te kijken', passTo: 'Geef het toestel aan', ready: 'Ik ben klaar',
+    placing: 'Vloot plaatsen', passPlace: 'Plaats je vloot. {name}, niet kijken!', passFire: 'Jij mag schieten. {name}, kijk weg!',
+    placeLbl: 'Plaats je vloot', noOverlap: 'Schepen mogen niet overlappen', noTouch: 'Schepen mogen niet overlappen of raken',
+    tapShip: 'Tik op een schip om het op te pakken', waters: 'Wateren van {name}',
+    newsMiss: '{name} schoot op {c}: mis', miss: '{c}: Mis', newsSank: '{name} heeft je {ship} op {c} laten zinken',
+    sunk: '{ship} gezonken!', newsHit: '{name} raakte je {ship} op {c}', hit: '{c}: Raak!', againMsg: '{msg} Schiet nog eens',
+    hitsOf: '{h}/{s} raak',
+    ship_carrier: 'vliegdekschip', ship_battleship: 'slagschip', ship_cruiser: 'kruiser', ship_submarine: 'onderzeeër', ship_destroyer: 'torpedobootjager' },
+  en: { title: "Battleships",
+    grid: 'Grid Size', afterHit: 'After a Hit', fireAgain: 'Fire again', passTurn: 'Pass turn',
+    touch: 'Ships May Touch', no: 'No', yes: 'Yes', rotate: '⟳ Rotate', random: 'Random', done: 'Done',
+    yourFleet: 'Your fleet', holdLook: 'Hold to look', passTo: 'Pass the device to', ready: "I'm ready",
+    placing: 'Placing fleet', passPlace: 'Place your fleet. {name}, no peeking!', passFire: 'Your turn to fire. {name}, look away!',
+    placeLbl: 'Place your fleet', noOverlap: "Ships can't overlap", noTouch: "Ships can't overlap or touch",
+    tapShip: 'Tap a ship to pick it up', waters: "{name}'s waters",
+    newsMiss: '{name} fired at {c}: miss', miss: '{c}: Miss', newsSank: '{name} sank your {ship} at {c}',
+    sunk: 'Sunk their {ship}!', newsHit: '{name} hit your {ship} at {c}', hit: '{c}: Hit!', againMsg: '{msg} Fire again',
+    hitsOf: '{h}/{s} hits',
+    ship_carrier: 'Carrier', ship_battleship: 'Battleship', ship_cruiser: 'Cruiser', ship_submarine: 'Submarine', ship_destroyer: 'Destroyer' }
+});
+const tx = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
+MkI18n.init(L);
+
 // --- Data & State ---
 const COLORS = ['#d97706','#2563eb']; // Player 1, Player 2
-const DEFAULTS = ['Player 1','Player 2'];
 const LETTERS = 'ABCDEFGHIJ';
 const SHIPS = {
   carrier:    {name:'Carrier',    len:5},
@@ -99,7 +125,9 @@ const HIT_SVG = `<svg viewBox="0 0 40 40"><path d="M20 2 L24 13 L35 8 L29 18 L38
 // --- Board Geometry ---
 const key = (r, c) => `${r},${c}`;
 const coord = (r, c) => `${LETTERS[c]}${r+1}`;
-const shipName = s => SHIPS[s.type].name;
+// shipWord: as used inside a sentence; shipName: capitalised, for lists
+const shipWord = s => tx('ship_' + s.type);
+const shipName = s => { const w = shipWord(s); return w.charAt(0).toUpperCase() + w.slice(1); };
 
 function cellsOf(s) {
   const out = [];
@@ -232,7 +260,7 @@ function updateUI() {
   const hPlayer = document.getElementById('h-player');
   hPlayer.textContent = G.names[G.turn];
   hPlayer.style.color = COLORS[G.turn];
-  document.getElementById('h-round').textContent = G.phase === 'place' ? 'Placing fleet' : `Round ${G.round}`;
+  document.getElementById('h-round').textContent = G.phase === 'place' ? tx('placing') : tx('round', { n: G.round });
 
   const strip = document.getElementById('score-strip');
   strip.innerHTML = '';
@@ -276,8 +304,8 @@ function showPass() {
   nameEl.textContent = G.names[p];
   nameEl.style.color = COLORS[p];
   document.getElementById('pass-sub').textContent = G.phase === 'place'
-    ? `Place your fleet. ${G.names[o]}, no peeking!`
-    : `Your turn to fire. ${G.names[o]}, look away!`;
+    ? tx('passPlace', { name: G.names[o] })
+    : tx('passFire', { name: G.names[o] });
   document.getElementById('pass-news').innerHTML = G.news[p].join('<br>');
   document.getElementById('pass').classList.add('on');
 }
@@ -298,7 +326,7 @@ document.getElementById('pass-btn').addEventListener('click', () => {
 // --- Placement Phase ---
 function renderPlace() {
   const p = G.turn, fleet = G.fleets[p];
-  document.getElementById('main-lbl').innerHTML = `<div class="ndot" style="background:${COLORS[p]}"></div>Place your fleet`;
+  document.getElementById('main-lbl').innerHTML = `<div class="ndot" style="background:${COLORS[p]}"></div>${tx('placeLbl')}`;
   document.getElementById('main-wrap').classList.add('placing');
   document.getElementById('place-ctrl').style.display = 'flex';
   document.getElementById('own-sec').style.display = 'none';
@@ -376,7 +404,7 @@ function placeTap(r, c) {
   if(!canPlace(fleet, s.type, pr, pc, vert)) {
     sndError();
     shake(document.getElementById('main-board'));
-    showNotif(G.touch ? "Ships can't overlap" : "Ships can't overlap or touch");
+    showNotif(G.touch ? tx('noOverlap') : tx('noTouch'));
     return;
   }
   s.r = pr; s.c = pc; s.v = vert;
@@ -389,7 +417,7 @@ function placeTap(r, c) {
 
 document.getElementById('btn-rotate').addEventListener('click', () => {
   initAudio();
-  if(sel === null) { showNotif('Tap a ship to pick it up'); return; }
+  if(sel === null) { showNotif(tx('tapShip')); return; }
   vert = !vert;
   sndClick();
   drawGhost();
@@ -421,7 +449,7 @@ document.getElementById('btn-done').addEventListener('click', () => {
 // --- Battle Phase ---
 function renderBattle() {
   const p = G.turn, o = 1 - p;
-  document.getElementById('main-lbl').innerHTML = `<div class="ndot" style="background:${COLORS[o]}"></div>${G.names[o]}'s waters`;
+  document.getElementById('main-lbl').innerHTML = `<div class="ndot" style="background:${COLORS[o]}"></div>${tx('waters', { name: G.names[o] })}`;
   document.getElementById('main-wrap').classList.remove('placing');
   document.getElementById('place-ctrl').style.display = 'none';
   document.getElementById('own-sec').style.display = 'flex';
@@ -482,8 +510,8 @@ function fire(r, c) {
   let msg, sunk = false;
   if(!ship) {
     G.shots[p][k] = 'miss';
-    G.news[o].push(`${G.names[p]} fired at ${coord(r,c)}: miss`);
-    msg = `${coord(r,c)}: Miss`;
+    G.news[o].push(tx('newsMiss', { name: G.names[p], c: coord(r,c) }));
+    msg = tx('miss', { c: coord(r,c) });
     sndSplash();
   } else {
     G.shots[p][k] = 'hit';
@@ -498,11 +526,11 @@ function fire(r, c) {
           if(nr >= 0 && nc >= 0 && nr < G.size && nc < G.size && !G.shots[p][key(nr,nc)]) G.shots[p][key(nr,nc)] = 'clear';
         }
       });
-      G.news[o].push(`${G.names[p]} sank your ${shipName(ship)} at ${coord(r,c)}`);
-      msg = `Sunk their ${shipName(ship)}!`;
+      G.news[o].push(tx('newsSank', { name: G.names[p], ship: shipWord(ship), c: coord(r,c) }));
+      msg = tx('sunk', { ship: shipName(ship) });
     } else {
-      G.news[o].push(`${G.names[p]} hit your ${shipName(ship)} at ${coord(r,c)}`);
-      msg = `${coord(r,c)}: Hit!`;
+      G.news[o].push(tx('newsHit', { name: G.names[p], ship: shipWord(ship), c: coord(r,c) }));
+      msg = tx('hit', { c: coord(r,c) });
     }
   }
 
@@ -520,7 +548,7 @@ function fire(r, c) {
     showNotif(msg, COLORS[p]);
     setTimeout(() => { sndWin(); showGameOver(); }, 1400);
   } else if(keepTurn) {
-    showNotif(`${msg} Fire again`, COLORS[p]);
+    showNotif(tx('againMsg', { msg }), COLORS[p]);
     setTimeout(() => { locked = false; document.getElementById('main-board').classList.remove('locked'); }, 450);
   } else {
     showNotif(msg, COLORS[p]);
@@ -548,7 +576,7 @@ function showGameOver() {
       <span class="over-med">${rank === 0 ? '🥇' : '🥈'}</span>
       <div class="over-dot" style="background:${COLORS[i]}"></div>
       <span class="over-name">${G.names[i]}</span>
-      <span class="over-score">${G.stats[i].hits}/${G.stats[i].shots} hits</span>
+      <span class="over-score">${tx('hitsOf', { h: G.stats[i].hits, s: G.stats[i].shots })}</span>
     </div>
   `).join('');
   document.getElementById('over').classList.add('on');
@@ -589,8 +617,8 @@ function buildSetup() {
     const dot = document.createElement('div'); dot.className = 'ndot'; dot.style.background = COLORS[i];
     const inp = document.createElement('input'); inp.className = 'ninp';
     inp.type = 'text';
-    inp.value = globalPlayers[i] || DEFAULTS[i];
-    inp.placeholder = DEFAULTS[i];
+    inp.value = MkI18n.cleanName(globalPlayers[i]);
+    inp.dataset.playerPh = i; inp.placeholder = MkI18n.playerName(i);
     row.appendChild(dot); row.appendChild(inp);
     nlist.appendChild(row);
   }
@@ -598,7 +626,7 @@ function buildSetup() {
 
 document.getElementById('start-btn').addEventListener('click', () => {
   const inputs = document.querySelectorAll('.ninp');
-  const names = [...inputs].map((inp, i) => inp.value.trim() || DEFAULTS[i]);
+  const names = [...inputs].map((inp, i) => inp.value.trim() || MkI18n.playerName(i));
 
   const globalPlayers = JSON.parse(localStorage.getItem('mkers_players') || '[]');
   for(let i=0; i<names.length; i++) globalPlayers[i] = names[i];
