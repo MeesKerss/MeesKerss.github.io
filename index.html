@@ -430,15 +430,15 @@ html, body {
         <div class="group-body">
           <div class="group-inner">
             <a href="/yahtzee/" class="game-row" style="--accent: #d97706"><div class="row-dot"></div><div class="row-info"><div class="g-title">Yahtzee</div><div class="g-players" data-i18n="p14">1–4 Players</div></div><span class="row-arrow">›</span></a>
-            <a href="/connect4/" class="game-row" style="--accent: #2563eb"><div class="row-dot"></div><div class="row-info"><div class="g-title">Connect 4</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/connect4/" class="game-row" style="--accent: #2563eb"><div class="row-dot"></div><div class="row-info"><div class="g-title" data-i18n="g_c4">Connect 4</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
             <a href="/memory/" class="game-row" style="--accent: #16a34a"><div class="row-dot"></div><div class="row-info"><div class="g-title">Memory</div><div class="g-players" data-i18n="p24">2–4 Players</div></div><span class="row-arrow">›</span></a>
-            <a href="/dotsboxes/" class="game-row" style="--accent: #7c3aed"><div class="row-dot"></div><div class="row-info"><div class="g-title">Dots &amp; Boxes</div><div class="g-players" data-i18n="p24">2–4 Players</div></div><span class="row-arrow">›</span></a>
-            <a href="/liarsdice/" class="game-row" style="--accent: #dc2626"><div class="row-dot"></div><div class="row-info"><div class="g-title">Liar's Dice</div><div class="g-players" data-i18n="p24">2–4 Players</div></div><span class="row-arrow">›</span></a>
-            <a href="/mancala/" class="game-row" style="--accent: #0891b2"><div class="row-dot"></div><div class="row-info"><div class="g-title">Mancala</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
-            <a href="/battleships/" class="game-row" style="--accent: #475569"><div class="row-dot"></div><div class="row-info"><div class="g-title">Battleships</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/dotsboxes/" class="game-row" style="--accent: #7c3aed"><div class="row-dot"></div><div class="row-info"><div class="g-title" data-i18n="g_dots">Dots &amp; Boxes</div><div class="g-players" data-i18n="p24">2–4 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/liarsdice/" class="game-row" style="--accent: #dc2626"><div class="row-dot"></div><div class="row-info"><div class="g-title" data-i18n="g_liar">Liar's Dice</div><div class="g-players" data-i18n="p24">2–4 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/mancala/" class="game-row" style="--accent: #0891b2"><div class="row-dot"></div><div class="row-info"><div class="g-title" data-i18n="g_mancala">Mancala</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/battleships/" class="game-row" style="--accent: #475569"><div class="row-dot"></div><div class="row-info"><div class="g-title" data-i18n="g_ships">Battleships</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
             <a href="/farkle/" class="game-row" style="--accent: #65a30d"><div class="row-dot"></div><div class="row-info"><div class="g-title">Farkle</div><div class="g-players" data-i18n="p14">1–4 Players</div></div><span class="row-arrow">›</span></a>
-            <a href="/chess/" class="game-row" style="--accent: #1f2937"><div class="row-dot"></div><div class="row-info"><div class="g-title">Chess</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
-            <a href="/checkers/" class="game-row" style="--accent: #db2777"><div class="row-dot"></div><div class="row-info"><div class="g-title">Checkers</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/chess/" class="game-row" style="--accent: #1f2937"><div class="row-dot"></div><div class="row-info"><div class="g-title" data-i18n="g_chess">Chess</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
+            <a href="/checkers/" class="game-row" style="--accent: #db2777"><div class="row-dot"></div><div class="row-info"><div class="g-title" data-i18n="g_checkers">Checkers</div><div class="g-players" data-i18n="p2">2 Players</div></div><span class="row-arrow">›</span></a>
           </div>
         </div>
       </div>
@@ -490,10 +490,12 @@ html, body {
   var DICT = {
     en: { phone: '1 phone games', helpers: 'Score counters', p2: '2 Players', p14: '1–4 Players', p24: '2–4 Players',
           toepenSub: '2–8 Players · Score counter', stopSub: '1 Player · Map quiz',
-          games1: 'game', gamesN: 'games', helpers1: 'counter', helpersN: 'counters' },
+          games1: 'game', gamesN: 'games', helpers1: 'counter', helpersN: 'counters',
+          g_c4: 'Connect 4', g_dots: 'Dots & Boxes', g_liar: "Liar's Dice", g_mancala: 'Mancala', g_ships: 'Battleships', g_chess: 'Chess', g_checkers: 'Checkers' },
     nl: { phone: 'Spellen op één telefoon', helpers: 'Puntentellers', p2: '2 spelers', p14: '1–4 spelers', p24: '2–4 spelers',
           toepenSub: '2–8 spelers · Puntentelling', stopSub: '1 speler · Kaartquiz',
-          games1: 'spel', gamesN: 'spellen', helpers1: 'teller', helpersN: 'tellers' }
+          games1: 'spel', gamesN: 'spellen', helpers1: 'teller', helpersN: 'tellers',
+          g_c4: 'Vier op een rij', g_dots: 'Kamertje verhuren', g_liar: 'Blufpoker', g_mancala: 'Kalaha', g_ships: 'Zeeslag', g_chess: 'Schaken', g_checkers: 'Dammen' }
   };
   var OPEN_KEY = 'mkers-open';
   var I = window.MkI18n;
