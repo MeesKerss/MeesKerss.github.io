@@ -2,9 +2,10 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export { esc };
+import { tx, nm, initLang } from './lang.js';
 
 export function hideLoading() { $('loading').hidden = true; }
-export function showLoading(text = 'Loading…') { const l = $('loading'); l.textContent = text; l.hidden = false; }
+export function showLoading(text = tx('loading')) { const l = $('loading'); l.textContent = text; l.hidden = false; }
 
 // ── Prompt card ─────────────────────────────────────────
 export function showPrompt({ name, triesLeft, index, total, packName, onQuit }) {
@@ -12,11 +13,11 @@ export function showPrompt({ name, triesLeft, index, total, packName, onQuit }) 
   el.hidden = false;
   el.innerHTML = `
     <div class="prompt-top">
-      <button class="icon-btn" data-quit aria-label="Quit">✕</button>
+      <button class="icon-btn" data-quit aria-label="${tx('quit')}">✕</button>
       <span class="prompt-pack">${esc(packName)}</span>
       <span class="prompt-count">${index + 1} / ${total}</span>
     </div>
-    <div class="prompt-label">Find</div>
+    <div class="prompt-label">${tx('find')}</div>
     <div class="prompt-name">${esc(name)}</div>
     <div class="pips">${[0, 1, 2].map((i) => `<span class="pip ${i < triesLeft ? 'on' : ''}"></span>`).join('')}</div>`;
   el.querySelector('[data-quit]').onclick = onQuit;
@@ -39,7 +40,7 @@ export function showNext(onNext) {
   if (!btn) {
     btn = document.createElement('button');
     btn.className = 'next-btn';
-    btn.textContent = 'Next →';
+    btn.textContent = tx('next');
     el.appendChild(btn);
   }
   btn.onclick = onNext;
@@ -65,7 +66,7 @@ export function setStreak(n) {
   if (n < 1) return;
   const hot = MILESTONES.some((m) => n >= m);
   el.className = `streak${hot ? ' hot' : ''}`;
-  el.textContent = `${n} in a row`;
+  el.textContent = tx('inARow', { n });
   if (MILESTONES.includes(n)) {
     el.classList.remove('popbig');
     void el.offsetWidth;
@@ -82,17 +83,17 @@ export function showEnd({ summary, packName, missedStops, isBest, onReplay, onBa
     <div class="card end-card">
       <div class="end-pack">${esc(packName)}</div>
       <div class="end-score">${summary.score}<span>/ ${summary.maxScore}</span></div>
-      ${isBest ? '<div class="end-best">New best</div>' : ''}
+      ${isBest ? `<div class="end-best">${tx('newBest')}</div>` : ''}
       <div class="end-stats">
-        <div><b>${pct}%</b><span>first try</span></div>
-        <div><b>${summary.bestStreak}</b><span>best streak</span></div>
-        <div><b>${missedStops.length}</b><span>missed</span></div>
+        <div><b>${pct}%</b><span>${tx('firstTry')}</span></div>
+        <div><b>${summary.bestStreak}</b><span>${tx('bestStreak')}</span></div>
+        <div><b>${missedStops.length}</b><span>${tx('missed')}</span></div>
       </div>
-      ${missedStops.length ? `<div class="end-missed-lbl">Missed — tap to see</div>
+      ${missedStops.length ? `<div class="end-missed-lbl">${tx('missedTap')}</div>
       <div class="end-missed">${missedStops.map((s) => `<button data-sid="${esc(s.id)}">${esc(s.name)}</button>`).join('')}</div>` : ''}
       <div class="end-actions">
-        <button class="btn ghost" data-back>Packs</button>
-        <button class="btn" data-replay>Play again</button>
+        <button class="btn ghost" data-back>${tx('packs')}</button>
+        <button class="btn" data-replay>${tx('playAgain')}</button>
       </div>
     </div>`;
   el.querySelector('[data-replay]').onclick = onReplay;
@@ -117,15 +118,16 @@ export function showPlaceMenu({ places, masteryById, ringHtml, onSelect, onHover
   el.className = 'panel panel-globe';
   el.innerHTML = `
     <div class="panel-head">
+      <div class="lang-corner" data-lang-toggle></div>
       <h1 class="title">Spot the Stop</h1>
-      <p class="sub">Every station is a dot. No names. Where is it?</p>
+      <p class="sub">${tx('sub')}</p>
     </div>
     <div class="place-list">
-      ${places.map((p, i) => `${i === 0 || places[i - 1].region !== p.region ? `<div class="region-head">${esc(p.region || '')}</div>` : ''}
+      ${places.map((p, i) => `${i === 0 || places[i - 1].region !== p.region ? `<div class="region-head">${esc(nm(p.region) || '')}</div>` : ''}
         <button class="place-row" data-id="${esc(p.id)}">
           ${ringHtml(masteryById[p.id] || 0)}
-          <span class="place-name">${esc(p.name)}</span>
-          <span class="place-meta">${p.stopCount} stops · ${Math.round((masteryById[p.id] || 0) * 100)}%</span>
+          <span class="place-name">${esc(nm(p.name))}</span>
+          <span class="place-meta">${tx('placeMeta', { n: p.stopCount, p: Math.round((masteryById[p.id] || 0) * 100) })}</span>
           <span class="chev">→</span>
         </button>`).join('')}
     </div>`;
@@ -135,6 +137,7 @@ export function showPlaceMenu({ places, masteryById, ringHtml, onSelect, onHover
     b.onmouseenter = () => onHover(place.id, true);
     b.onmouseleave = () => onHover(place.id, false);
   });
+  initLang();
 }
 
 export function hidePanel() { panel().hidden = true; }
@@ -144,10 +147,10 @@ function lockText(pack, packsById) {
   const u = pack.unlock;
   const of = u.of.map((id) => packsById[id]).filter(Boolean);
   const pct = Math.round(u.min * 100);
-  if (of.length && of.every((p) => p.kind === 'line')) return `${pct}% on ${u.count} ${of[0].group.toLowerCase()} lines`;
-  if (of.length && of.every((p) => p.kind === 'area')) return `${pct}% on ${u.count} areas`;
-  const names = of.map((p) => p.name);
-  return u.count >= names.length ? `${pct}% on ${names.join(', ')}` : `${pct}% on ${u.count} of ${names.join(', ')}`;
+  if (of.length && of.every((p) => p.kind === 'line')) return tx('lockLines', { pct, count: u.count, group: nm(of[0].group).toLowerCase() });
+  if (of.length && of.every((p) => p.kind === 'area')) return tx('lockAreas', { pct, count: u.count });
+  const names = of.map((p) => nm(p.name));
+  return u.count >= names.length ? tx('lockAll', { pct, names: names.join(', ') }) : tx('lockSome', { pct, count: u.count, names: names.join(', ') });
 }
 
 export function showPackPicker({ place, places, packs, progress, ringHtml, isUnlocked, canHardMode, resumeFor, onPreview, onPlay, onBack, onSwitch }) {
@@ -168,12 +171,12 @@ export function showPackPicker({ place, places, packs, progress, ringHtml, isUnl
     const unlocked = isUnlocked(p);
     const mastery = st ? (st.mastered.filter((id) => p.stops.includes(id)).length / p.stops.length) : 0;
     const meta = unlocked
-      ? `${p.stops.length} stops${st ? ` · best ${st.bestScore} · ${Math.round(st.bestAccuracy * 100)}%` : ''}`
+      ? tx('packStops', { n: p.stops.length }) + (st ? tx('packBest', { b: st.bestScore, p: Math.round(st.bestAccuracy * 100) }) : '')
       : `🔒 ${esc(lockText(p, packsById))}`;
     return `<div class="pack ${unlocked ? '' : 'locked'}" data-id="${esc(p.id)}">
       <button class="pack-row" ${unlocked ? '' : 'aria-disabled="true"'}>
         <span class="pack-ring">${ringHtml(mastery)}</span>
-        <span class="pack-text"><span class="pack-name">${esc(p.name)}</span><span class="pack-meta">${meta}</span></span>
+        <span class="pack-text"><span class="pack-name">${esc(nm(p.name))}</span><span class="pack-meta">${meta}</span></span>
       </button>
       <div class="pack-actions"></div>
     </div>`;
@@ -181,11 +184,11 @@ export function showPackPicker({ place, places, packs, progress, ringHtml, isUnl
 
   el.innerHTML = `
     <div class="place-header" data-swipe>
-      <button class="back" data-back>← Globe</button>
+      <button class="back" data-back>${tx('globe')}</button>
       <div class="place-switch">
-        <button class="icon-btn" data-prev aria-label="Previous place" ${places.length < 2 ? 'hidden' : ''}>‹</button>
-        <h2>${esc(place.name)}</h2>
-        <button class="icon-btn" data-next aria-label="Next place" ${places.length < 2 ? 'hidden' : ''}>›</button>
+        <button class="icon-btn" data-prev aria-label="${tx('prevPlace')}" ${places.length < 2 ? 'hidden' : ''}>‹</button>
+        <h2>${esc(nm(place.name))}</h2>
+        <button class="icon-btn" data-next aria-label="${tx('nextPlace')}" ${places.length < 2 ? 'hidden' : ''}>›</button>
       </div>
     </div>
     <div class="pack-list">
@@ -193,9 +196,9 @@ export function showPackPicker({ place, places, packs, progress, ringHtml, isUnl
         const lines = g.packs.filter((p) => p.kind === 'line');
         const rest = g.packs.filter((p) => p.kind !== 'line');
         return `<section class="group">
-          <div class="group-head"><span class="chip" style="--c:${MODE_COLORS[g.mode] || '#111'}">${esc(g.name)}</span></div>
+          <div class="group-head"><span class="chip" style="--c:${MODE_COLORS[g.mode] || '#111'}">${esc(nm(g.name))}</span></div>
           ${rest.filter((p) => !/-all$|^.*\/everything$/.test(p.id)).map(row).join('')}
-          ${lines.length ? `<details class="lines" ${groups.length === 1 ? 'open' : ''}><summary>Lines (${lines.length})</summary>${lines.map(row).join('')}</details>` : ''}
+          ${lines.length ? `<details class="lines" ${groups.length === 1 ? 'open' : ''}><summary>${tx('lines', { n: lines.length })}</summary>${lines.map(row).join('')}</details>` : ''}
           ${rest.filter((p) => /-all$|^.*\/everything$/.test(p.id)).map(row).join('')}
         </section>`;
       }).join('')}
@@ -217,15 +220,15 @@ export function showPackPicker({ place, places, packs, progress, ringHtml, isUnl
       selected = node;
       node.classList.add('open');
       onPreview(p);
-      if (!isUnlocked(p)) { node.querySelector('.pack-actions').innerHTML = '<p class="locked-note">Locked — keep playing the smaller packs.</p>'; return; }
+      if (!isUnlocked(p)) { node.querySelector('.pack-actions').innerHTML = `<p class="locked-note">${tx('locked')}</p>`; return; }
       const resume = resumeFor(p);
       const hardOk = canHardMode(p);
       const actions = node.querySelector('.pack-actions');
       actions.innerHTML = `
-        ${hardOk ? '<label class="hard"><input type="checkbox" data-hard> Hard mode <span>no lines</span></label>' : ''}
+        ${hardOk ? `<label class="hard"><input type="checkbox" data-hard> ${tx('hard')} <span>${tx('noLines')}</span></label>` : ''}
         <div class="pack-btns">
-          ${resume ? `<button class="btn ghost" data-continue>Continue ${resume.index + 1}/${resume.order.length}</button>` : ''}
-          <button class="btn" data-play>${resume ? 'Restart' : 'Play'}</button>
+          ${resume ? `<button class="btn ghost" data-continue>${tx('cont', { a: resume.index + 1, b: resume.order.length })}</button>` : ''}
+          <button class="btn" data-play>${resume ? tx('restartShort') : tx('play')}</button>
         </div>`;
       const hard = () => !!actions.querySelector('[data-hard]')?.checked;
       actions.querySelector('[data-play]').onclick = () => onPlay(p, { hard: hard(), resume: false });
@@ -258,7 +261,7 @@ export function bindSoundButton(muted, onChange) {
   let m = muted;
   const paint = () => {
     btn.innerHTML = m ? SPEAKER_OFF : SPEAKER_ON;
-    btn.setAttribute('aria-label', m ? 'Turn sound on' : 'Turn sound off');
+    btn.setAttribute('aria-label', m ? tx('soundOn') : tx('soundOff'));
     btn.classList.toggle('off', m);
   };
   paint();

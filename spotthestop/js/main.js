@@ -3,6 +3,7 @@ import { loadPlaces, loadPlace, packGraph } from './data.js';
 import * as M from './mapview.js';
 import * as L from './layers.js';
 import * as ui from './ui.js';
+import { tx, nm, lang, initLang } from './lang.js';
 import { createRun, currentTarget, guess, advance, summary, MAX_TRIES } from './engine.js';
 import { nearestStop } from './hit.js';
 import { sfx, unlockAudio, isMuted, setMuted } from './sound.js';
@@ -20,8 +21,8 @@ const app = {
 globalThis.__fts = app; // debugging/automation handle
 
 const hintText = (h) => (h.kind === 'hops'
-  ? `${h.value} stop${h.value === 1 ? '' : 's'} away`
-  : `${h.value.toFixed(1)} km away`);
+  ? tx(h.value === 1 ? 'hops1' : 'hopsN', { n: h.value })
+  : tx('km', { km: lang() === 'nl' ? h.value.toFixed(1).replace('.', ',') : h.value.toFixed(1) }));
 
 const isMobile = () => innerWidth < 640;
 function setState(s) {
@@ -130,7 +131,7 @@ function showCurrent() {
   app.busy = false;
   ui.showPrompt({
     name: t.name, triesLeft: MAX_TRIES - app.run.tries, index: app.run.index, total: app.run.order.length,
-    packName: app.pack.name + (app.hard ? ' · Hard' : ''), onQuit: quitPack,
+    packName: nm(app.pack.name) + (app.hard ? tx('hardTag') : ''), onQuit: quitPack,
   });
 }
 
@@ -180,7 +181,7 @@ function onAnswered(res, clicked, target) {
   L.showPulse(app.map, target);
   L.highlightLinesThrough(app.map, app.data, app.pack, target.id);
   L.showTag(app.map, target, target.name, 'reveal', 0);
-  ui.toast('Here it is', 'reveal', 1500);
+  ui.toast(tx('hereItIs'), 'reveal', 1500);
   ui.showNext(next);
   app.timer = setTimeout(next, 2600);
 }
@@ -218,7 +219,7 @@ async function finishPack() {
   ui.hidePrompt();
   ui.setStreak(0);
   ui.showEnd({
-    summary: s, packName: pack.name, isBest: prevBest >= 0 && s.score > prevBest,
+    summary: s, packName: nm(pack.name), isBest: prevBest >= 0 && s.score > prevBest,
     missedStops: s.missed.map((id) => app.data.stopsById[id]),
     onReplay: () => startPack(app.place, pack.id, { hard: app.hard }),
     onBack: () => goPlace(app.place, { fly: false }).then(() => previewPack(pack)),
@@ -245,6 +246,7 @@ function quitPack() {
 
 // ── Boot ────────────────────────────────────────────────
 async function boot() {
+  initLang();
   const map = await M.createMap('map');
   app.map = map;
   map.getContainer().addEventListener('pointerdown', (e) => { app.lastPointer = e.pointerType || 'mouse'; }, true);
@@ -262,5 +264,5 @@ async function boot() {
 
 boot().catch((err) => {
   console.error(err);
-  ui.showLoading('Something went wrong loading the map.');
+  ui.showLoading(tx('loadError'));
 });

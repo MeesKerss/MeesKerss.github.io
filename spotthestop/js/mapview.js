@@ -1,6 +1,7 @@
 // One MapLibre map for globe and city. `maplibregl` is the global from the CDN script.
 import { spinSpeed } from './spin.js';
 import { haversineKm as haversine } from './geo.js';
+import { nm } from './lang.js';
 const ml = () => globalThis.maplibregl;
 
 export const reducedMotion = () => {
@@ -138,9 +139,9 @@ export function addPlaceMarkers(map, places, masteryById, onSelect) {
     wrap.className = 'place-marker-wrap';
     const el = document.createElement('button');
     el.className = 'place-marker';
-    el.setAttribute('aria-label', p.name);
+    el.setAttribute('aria-label', nm(p.name));
     el.innerHTML = `${ringSvg(masteryById[p.id] || 0)}<span class="place-label"></span>`;
-    el.querySelector('.place-label').textContent = p.name;
+    el.querySelector('.place-label').textContent = nm(p.name);
     el.addEventListener('click', (e) => { e.stopPropagation(); onSelect(p); });
     wrap.appendChild(el);
     const m = new (ml().Marker)({ element: wrap, anchor: 'center' }).setLngLat(p.center).addTo(map);
