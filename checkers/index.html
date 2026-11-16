@@ -9,39 +9,41 @@
 <link rel="stylesheet" href="../shared/css/components.css"/>
 <link rel="stylesheet" href="css/style.css"/>
 <script src="../shared/js/audio.js" defer></script>
+<script src="../shared/js/i18n.js" defer></script>
 <script src="js/main.js" defer></script>
 </head>
 <body>
 
 <div id="setup">
   <div class="sbox">
-    <h1 class="s-title">Checkers</h1>
+    <div class="lang-corner" data-lang-toggle></div>
+    <h1 class="s-title" data-i18n="title">Checkers</h1>
     <div class="s-sect">
-      <div class="s-lbl">Rules</div>
+      <div class="s-lbl" data-i18n="rules">Rules</div>
       <div class="cnt-row" id="rule-btns">
-        <button class="cnt on" data-r="intl">International</button>
-        <button class="cnt" data-r="english">English</button>
+        <button class="cnt on" data-r="intl" data-i18n="intl">International</button>
+        <button class="cnt" data-r="english" data-i18n="english">English</button>
       </div>
     </div>
     <div class="s-sect">
-      <div class="s-lbl">Layout</div>
+      <div class="s-lbl" data-i18n="layout">Layout</div>
       <div class="cnt-row" id="layout-btns">
-        <button class="cnt" data-l="f2f">Face to face</button>
-        <button class="cnt" data-l="same">Same side</button>
+        <button class="cnt" data-l="f2f" data-i18n="f2f">Face to face</button>
+        <button class="cnt" data-l="same" data-i18n="same">Same side</button>
       </div>
     </div>
     <div class="s-sect">
-      <div class="s-lbl">Names</div>
+      <div class="s-lbl" data-i18n="names">Names</div>
       <div class="name-list" id="name-list"></div>
     </div>
-    <button class="btn-start" id="start-btn">Start Game</button>
+    <button class="btn-start" id="start-btn" data-i18n="start">Start Game</button>
   </div>
 </div>
 
 <div id="app">
   <div class="hdr">
-    <span class="hdr-logo">Checkers</span>
-    <button id="btn-restart" class="hdr-btn" title="Restart Game">↺</button>
+    <span class="hdr-logo" data-i18n="title">Checkers</span>
+    <button id="btn-restart" class="hdr-btn" title="Restart Game" data-i18n-title="restart">↺</button>
   </div>
 
   <!-- Face to face (body.f2f): player 2 sits across the table, so their panel is upside down -->
@@ -60,7 +62,7 @@
 
 <div id="over">
   <div class="over-half flip" id="over-top"></div>
-  <button class="btn-again" id="btn-play-again">Play Again</button>
+  <button class="btn-again" id="btn-play-again" data-i18n="playAgain">Play Again</button>
   <div class="over-half" id="over-bot"></div>
 </div>
 

@@ -1,6 +1,20 @@
+const L = MkI18n.withCommon({
+  nl: { title: "Dammen",
+    rules: 'Regels', intl: 'Internationaal', english: 'Engels', layout: 'Opstelling', f2f: 'Tegenover elkaar', same: 'Naast elkaar',
+    waiting: 'Wachten…', mustN: 'Moet {n} slaan!', must: 'Moet slaan!', yourTurn: 'Jouw beurt',
+    takeMost: 'Sla zoveel mogelijk stukken!', youMust: 'Je moet slaan!', cantMove: 'Dat stuk kan niet bewegen',
+    routes: 'Meerdere routes, tik elke sprong aan', draw: 'Remise', left: '{n} over', pieces: 'stukken' },
+  en: { title: "Checkers",
+    rules: 'Rules', intl: 'International', english: 'English', layout: 'Layout', f2f: 'Face to face', same: 'Same side',
+    waiting: 'Waiting…', mustN: 'Must capture {n}!', must: 'Must capture!', yourTurn: 'Your turn',
+    takeMost: 'Take the most pieces!', youMust: 'You must capture!', cantMove: "That piece can't move",
+    routes: 'Several routes, tap each jump', draw: 'Draw', left: '{n} left', pieces: 'pieces' }
+});
+const tx = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
+MkI18n.init(L);
+
 // --- Data & State ---
 const COLORS = ['#d97706','#2563eb']; // Player 1 (bottom), Player 2 (top)
-const DEFAULTS = ['Player 1','Player 2'];
 const CROWN = `<svg viewBox="0 0 24 24"><path d="M3 18 L2 7 L7.5 11 L12 4 L16.5 11 L22 7 L21 18 Z" fill="rgba(255,255,255,.92)"/><rect x="3" y="19.2" width="18" height="2.2" rx="1.1" fill="rgba(255,255,255,.92)"/></svg>`;
 
 let G;
@@ -217,12 +231,12 @@ function renderPieces() {
 
 function turnStatus(p) {
   if(G.over) return '';
-  if(p !== G.turn) return 'Waiting…';
+  if(p !== G.turn) return tx('waiting');
   if(LEGAL.length && LEGAL[0].caps.length) {
     const n = LEGAL[0].caps.length;
-    return RULES[G.rules].maxCapture && n > 1 ? `Must capture ${n}!` : 'Must capture!';
+    return RULES[G.rules].maxCapture && n > 1 ? tx('mustN', { n }) : tx('must');
   }
-  return 'Your turn';
+  return tx('yourTurn');
 }
 
 function updatePanels() {
@@ -237,7 +251,7 @@ function updatePanels() {
           <span class="pp-name"></span>
           <span class="pp-status"></span>
         </div>
-        <div class="pp-count"><span class="pp-val"></span><span class="pp-lbl">pieces</span></div>
+        <div class="pp-count"><span class="pp-val"></span><span class="pp-lbl">${tx('pieces')}</span></div>
       `;
     }
     el.querySelector('.pp-name').textContent = G.names[p];
@@ -294,10 +308,10 @@ function tap(r, c) {
     if(!ms.length) {
       sndError();
       if(LEGAL.length && LEGAL[0].caps.length) {
-        flashStatus(G.turn, RULES[G.rules].maxCapture ? 'Take the most pieces!' : 'You must capture!');
+        flashStatus(G.turn, RULES[G.rules].maxCapture ? tx('takeMost') : tx('youMust'));
         pulseMustCapture();
       } else {
-        flashStatus(G.turn, "That piece can't move");
+        flashStatus(G.turn, tx('cantMove'));
       }
       return;
     }
@@ -318,7 +332,7 @@ function handleStep(r, c) {
   const fin = cands.filter(m => same(m.path[m.path.length - 1], [r, c]));
   if(fin.length) {
     if(new Set(fin.map(m => JSON.stringify(m.path))).size === 1) { cands = [fin[0]]; playRest(); }
-    else { sndError(); flashStatus(G.turn, 'Several routes, tap each jump'); }
+    else { sndError(); flashStatus(G.turn, tx('routes')); }
     return;
   }
 
@@ -411,14 +425,14 @@ function showGameOver() {
   const draw = G.result === 'draw';
   const order = draw ? [0, 1] : [G.result, 1 - G.result];
   const html = `
-    <h2 class="over-title">${draw ? 'Draw' : 'Game Over'}</h2>
+    <h2 class="over-title">${draw ? tx('draw') : tx('gameOver')}</h2>
     <div class="over-card">
       ${order.map((p, rank) => `
         <div class="over-row${!draw && rank === 0 ? ' win' : ''}">
           <span class="over-med">${draw ? '🤝' : rank === 0 ? '🥇' : '🥈'}</span>
           <div class="over-dot" style="background:${COLORS[p]}"></div>
           <span class="over-name">${G.names[p]}</span>
-          <span class="over-score">${countPieces(G.board, p)} left</span>
+          <span class="over-score">${tx('left', { n: countPieces(G.board, p) })}</span>
         </div>
       `).join('')}
     </div>
@@ -457,8 +471,8 @@ function buildSetup() {
     const dot = document.createElement('div'); dot.className = 'ndot'; dot.style.background = COLORS[i];
     const inp = document.createElement('input'); inp.className = 'ninp';
     inp.type = 'text';
-    inp.value = globalPlayers[i] || DEFAULTS[i];
-    inp.placeholder = DEFAULTS[i];
+    inp.value = MkI18n.cleanName(globalPlayers[i]);
+    inp.dataset.playerPh = i; inp.placeholder = MkI18n.playerName(i);
     row.appendChild(dot); row.appendChild(inp);
     nlist.appendChild(row);
   }
@@ -466,7 +480,7 @@ function buildSetup() {
 
 document.getElementById('start-btn').addEventListener('click', () => {
   const inputs = document.querySelectorAll('.ninp');
-  const names = [...inputs].map((inp, i) => inp.value.trim() || DEFAULTS[i]);
+  const names = [...inputs].map((inp, i) => inp.value.trim() || MkI18n.playerName(i));
 
   const globalPlayers = JSON.parse(localStorage.getItem('mkers_players') || '[]');
   for(let i=0; i<names.length; i++) globalPlayers[i] = names[i];

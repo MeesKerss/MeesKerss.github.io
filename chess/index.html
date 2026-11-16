@@ -9,35 +9,37 @@
 <link rel="stylesheet" href="../shared/css/components.css"/>
 <link rel="stylesheet" href="css/style.css"/>
 <script src="../shared/js/audio.js" defer></script>
+<script src="../shared/js/i18n.js" defer></script>
 <script src="js/main.js" defer></script>
 </head>
 <body>
 
 <div id="setup">
   <div class="sbox">
-    <h1 class="s-title">Chess</h1>
+    <div class="lang-corner" data-lang-toggle></div>
+    <h1 class="s-title" data-i18n="title">Chess</h1>
     <div class="s-sect">
-      <div class="s-lbl">Layout</div>
+      <div class="s-lbl" data-i18n="layout">Layout</div>
       <div class="cnt-row" id="layout-btns">
-        <button class="cnt" data-l="f2f">Face to face</button>
-        <button class="cnt" data-l="side">Same side</button>
+        <button class="cnt" data-l="f2f" data-i18n="f2f">Face to face</button>
+        <button class="cnt" data-l="side" data-i18n="side">Same side</button>
       </div>
     </div>
     <div class="s-sect">
-      <div class="s-lbl">Names</div>
+      <div class="s-lbl" data-i18n="names">Names</div>
       <div class="name-list" id="name-list"></div>
     </div>
     <p class="s-hint" id="layout-hint"></p>
-    <button class="btn-start" id="start-btn">Start Game</button>
+    <button class="btn-start" id="start-btn" data-i18n="start">Start Game</button>
   </div>
 </div>
 
 <div id="app">
   <div class="hdr">
-    <span class="hdr-logo">Chess</span>
+    <span class="hdr-logo" data-i18n="title">Chess</span>
     <div class="hdr-right">
-      <button id="btn-undo" class="hdr-btn" title="Undo Move">↶</button>
-      <button id="btn-restart" class="hdr-btn" title="Restart Game">↺</button>
+      <button id="btn-undo" class="hdr-btn" title="Undo Move" data-i18n-title="undo">↶</button>
+      <button id="btn-restart" class="hdr-btn" title="Restart Game" data-i18n-title="restart">↺</button>
     </div>
   </div>
 
@@ -54,7 +56,7 @@
 <!-- Promotion picker, faces the promoting player -->
 <div id="promo">
   <div class="promo-box" id="promo-box">
-    <div class="s-lbl">Promote to</div>
+    <div class="s-lbl" data-i18n="promote">Promote to</div>
     <div class="promo-row" id="promo-row"></div>
   </div>
 </div>
@@ -73,7 +75,7 @@
   <h2 class="over-title" id="over-title">Game Over</h2>
   <p class="over-sub" id="over-sub"></p>
   <div class="over-card" id="over-card"></div>
-  <button class="btn-again" id="btn-play-again">Play Again</button>
+  <button class="btn-again" id="btn-play-again" data-i18n="playAgain">Play Again</button>
 </div>
 
 </body>

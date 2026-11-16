@@ -1,6 +1,27 @@
+const L = MkI18n.withCommon({
+  nl: { title: "Schaken",
+    layout: 'Opstelling', f2f: 'Tegenover elkaar', side: 'Naast elkaar', undo: 'Zet terugnemen', promote: 'Promoveren tot',
+    checkMove: 'Schaak! {name} is aan zet', check: 'Schaak!', yourTurn: 'Jouw beurt', white: 'Wit', black: 'Zwart',
+    stalemate: 'Pat', material: 'Onvoldoende materiaal', fifty: '50-zettenregel', repetition: 'Drievoudige herhaling',
+    checkmate: 'Schaakmat', winsSub: '{name} wint', draw: 'Remise',
+    hint_f2f: 'Leg de telefoon plat tussen jullie in. Wit zit onderaan, Zwart aan de overkant.',
+    hint_side: 'Beide spelers zitten achter het scherm. Wit speelt vanaf onderen.' },
+  en: { title: "Chess",
+    layout: 'Layout', f2f: 'Face to face', side: 'Same side', undo: 'Undo Move', promote: 'Promote to',
+    checkMove: 'Check! {name} to move', check: 'Check!', yourTurn: 'Your turn', white: 'White', black: 'Black',
+    stalemate: 'Stalemate', material: 'Insufficient material', fifty: '50-move rule', repetition: 'Threefold repetition',
+    checkmate: 'Checkmate', winsSub: '{name} wins', draw: 'Draw',
+    hint_f2f: 'Lay the phone flat between you. White sits at the bottom, Black across the table.',
+    hint_side: 'Both players sit behind the screen. White plays from the bottom.' }
+});
+const tx = (k, v) => MkI18n.format(MkI18n.t(L, k), v);
+MkI18n.init(L, () => {
+  syncLayoutBtns();
+  document.querySelectorAll('.ninp').forEach((inp, i) => { inp.placeholder = i ? tx('black') : tx('white'); });
+});
+
 // --- Data & State ---
 const COLORS = ['#d97706','#2563eb']; // White player, Black player
-const DEFAULTS = ['Player 1','Player 2'];
 const SIDES = ['w','b'];
 const FILES = 'abcdefgh';
 const VALUES = {P:1, N:3, B:3, R:5, Q:9, K:0};
@@ -282,7 +303,7 @@ function makeMove(m) {
     sndCheck();
     flashStatus(G.pos.turn);
     // The top bar would be upside down for one player face to face, so the panels carry it there
-    if(G.layout !== 'f2f') showNotif(`Check! ${G.names[SIDES.indexOf(G.pos.turn)]} to move`, COLORS[SIDES.indexOf(G.pos.turn)]);
+    if(G.layout !== 'f2f') showNotif(tx('checkMove', { name: G.names[SIDES.indexOf(G.pos.turn)] }), COLORS[SIDES.indexOf(G.pos.turn)]);
   }
 
   if(G.over) {
@@ -387,7 +408,7 @@ function renderPanels() {
     panel.style.borderColor = active ? COLORS[i] : 'transparent';
 
     let status = '';
-    if(active) status = check ? `<span class="pn-status check">Check!</span>` : `<span class="pn-status" style="color:${COLORS[i]}">Your turn</span>`;
+    if(active) status = check ? `<span class="pn-status check">${tx('check')}</span>` : `<span class="pn-status" style="color:${COLORS[i]}">${tx('yourTurn')}</span>`;
 
     const caps = [...G.caps[side]].sort((a, b) => VALUES[b] - VALUES[a]);
     const adv = material(S.board, side) - material(S.board, opp(side));
@@ -398,7 +419,7 @@ function renderPanels() {
         ${status}
       </div>
       <div class="pn-bot">
-        <div class="caps">${caps.map(t => `<span>${pieceSVG(opp(side) + t)}</span>`).join('') || `<span class="pn-empty" style="width:auto">${side === 'w' ? 'White' : 'Black'}</span>`}</div>
+        <div class="caps">${caps.map(t => `<span>${pieceSVG(opp(side) + t)}</span>`).join('') || `<span class="pn-empty" style="width:auto">${side === 'w' ? tx('white') : tx('black')}</span>`}</div>
         ${adv > 0 ? `<span class="adv">+${adv}</span>` : ''}
       </div>
     `;
@@ -449,20 +470,14 @@ document.getElementById('promo').addEventListener('click', e => {
 });
 
 // --- Game Over ---
-const DRAW_REASON = {
-  stalemate: 'Stalemate',
-  material: 'Insufficient material',
-  fifty: '50-move rule',
-  repetition: 'Threefold repetition'
-};
 
 function showGameOver() {
   const o = G.over, card = document.getElementById('over-card');
   let title, sub;
   if(o.type === 'mate') {
     const w = SIDES.indexOf(o.winner);
-    title = 'Checkmate';
-    sub = `${G.names[w]} wins`;
+    title = tx('checkmate');
+    sub = tx('winsSub', { name: G.names[w] });
     card.innerHTML = [w, 1 - w].map((i, rank) => `
       <div class="over-row${rank === 0 ? ' win' : ''}">
         <span class="over-med">${rank === 0 ? '🥇' : '🥈'}</span>
@@ -472,8 +487,8 @@ function showGameOver() {
       </div>
     `).join('');
   } else {
-    title = o.type === 'stalemate' ? 'Stalemate' : 'Draw';
-    sub = DRAW_REASON[o.type];
+    title = o.type === 'stalemate' ? tx('stalemate') : tx('draw');
+    sub = tx(o.type);
     card.innerHTML = [0, 1].map(i => `
       <div class="over-row">
         <span class="over-med">🤝</span>
@@ -493,13 +508,9 @@ function showGameOver() {
 // --- Setup & Init ---
 // Phones and tablets default to face to face, mouse screens to same side
 let curLayout = window.matchMedia('(pointer: coarse)').matches ? 'f2f' : 'side';
-const LAYOUT_HINT = {
-  f2f: 'Lay the phone flat between you. White sits at the bottom, Black across the table.',
-  side: 'Both players sit behind the screen. White plays from the bottom.'
-};
 function syncLayoutBtns() {
   document.querySelectorAll('#layout-btns .cnt').forEach(x => x.classList.toggle('on', x.dataset.l === curLayout));
-  document.getElementById('layout-hint').textContent = LAYOUT_HINT[curLayout];
+  document.getElementById('layout-hint').textContent = tx('hint_' + curLayout);
 }
 document.querySelectorAll('#layout-btns .cnt').forEach(b => {
   b.addEventListener('click', () => {
@@ -518,8 +529,8 @@ function buildSetup() {
     const dot = document.createElement('div'); dot.className = 'ndot'; dot.style.background = COLORS[i];
     const inp = document.createElement('input'); inp.className = 'ninp';
     inp.type = 'text';
-    inp.value = globalPlayers[i] || DEFAULTS[i];
-    inp.placeholder = i ? 'Black' : 'White';
+    inp.value = MkI18n.cleanName(globalPlayers[i]);
+    inp.placeholder = i ? tx('black') : tx('white');
     row.appendChild(dot); row.appendChild(inp);
     nlist.appendChild(row);
   }
@@ -527,7 +538,7 @@ function buildSetup() {
 
 document.getElementById('start-btn').addEventListener('click', () => {
   const inputs = document.querySelectorAll('.ninp');
-  const names = [...inputs].map((inp, i) => inp.value.trim() || DEFAULTS[i]);
+  const names = [...inputs].map((inp, i) => inp.value.trim() || MkI18n.playerName(i));
 
   const globalPlayers = JSON.parse(localStorage.getItem('mkers_players') || '[]');
   for(let i=0; i<names.length; i++) globalPlayers[i] = names[i];
