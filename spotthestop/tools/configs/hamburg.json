@@ -1,7 +1,40 @@
 {
-  "id": "hamburg", "name": "Hamburg", "kind": "city", "region": "Europe",
-  "center": [10.0, 53.56], "zoom": 11, "bbox": [53.38, 9.70, 53.78, 10.35],
-  "routes": ["rel[\"type\"=\"route\"][\"route\"=\"subway\"]({{bbox}})"],
-  "stripPrefixes": [], "stripSuffixes": [], "aliases": {},
-  "mergeMeters": 350, "unlockMin": 0.7
+  "id": "hamburg",
+  "name": "Hamburg",
+  "kind": "city",
+  "region": "Europe",
+  "center": [
+    10,
+    53.56
+  ],
+  "zoom": 11,
+  "bbox": [
+    53.38,
+    9.7,
+    53.78,
+    10.35
+  ],
+  "routes": [
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(light_rail)$\"][\"operator\"=\"S-Bahn Hamburg GmbH\"]({{bbox}})"
+  ],
+  "stripPrefixes": [
+    "S+U",
+    "U",
+    "S"
+  ],
+  "stripSuffixes": [],
+  "aliases": {},
+  "mergeMeters": 350,
+  "unlockMin": 0.7,
+  "trainLinePacks": true,
+  "trainGroup": "S-Bahn",
+  "modeRules": [
+    {
+      "tags": {
+        "route": "^light_rail$"
+      },
+      "mode": "train"
+    }
+  ]
 }

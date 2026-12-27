@@ -11,15 +11,20 @@
   "bbox": [
     48.7,
     2.15,
-    49.0,
+    49,
     2.6
   ],
   "routes": [
-    "rel[\"type\"=\"route\"][\"route\"=\"subway\"]({{bbox}})"
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"][\"network\"=\"Métro de Paris\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(train)$\"][\"network\"=\"RER\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"network\"=\"Tramway d'Île de France\"]({{bbox}})"
   ],
   "stripPrefixes": [],
   "stripSuffixes": [],
   "aliases": {},
   "mergeMeters": 600,
-  "unlockMin": 0.7
+  "unlockMin": 0.7,
+  "trainLinePacks": true,
+  "trainGroup": "RER",
+  "trainLinePrefix": "RER "
 }

@@ -15,7 +15,8 @@
     14.65
   ],
   "routes": [
-    "rel[\"type\"=\"route\"][\"route\"=\"subway\"]({{bbox}})"
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"operator\"=\"Dopravní podnik hl. m. Prahy\"][\"ref\"!~\"^9[0-9]$\"]({{bbox}})"
   ],
   "stripPrefixes": [],
   "stripSuffixes": [],

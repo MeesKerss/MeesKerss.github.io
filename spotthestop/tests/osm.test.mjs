@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildNetwork, cleanName, slugify, disambiguateNames } from '../tools/osm.mjs';
+import { buildNetwork, cleanName, slugify, disambiguateNames, relationMode } from '../tools/osm.mjs';
 
 const node = (id, name, lat, lon) => ({ type: 'node', id, lat, lon, tags: { name } });
 const stopM = (ref, lat, lon, role = 'stop') => ({ type: 'node', ref, role, lat, lon });
@@ -147,4 +147,30 @@ test('disambiguateNames suffixes colliding names with the lines serving them', (
   };
   disambiguateNames(net);
   assert.deepEqual(net.stops.map((s) => s.name), ['86th Street (Q)', '86th Street (4/6)', 'Canal Street']);
+});
+
+test('mode rules: S-Bahn light rail counts as train; a rule can give all its routes one line ref', () => {
+  const rules = [{ tags: { network: '^Docklands' }, mode: 'subway', ref: 'DLR' }, { tags: { route: '^light_rail$' }, mode: 'train' }];
+  assert.deepEqual(relationMode({ route: 'light_rail', ref: 'S1' }, rules), { mode: 'train', ref: undefined });
+  assert.deepEqual(relationMode({ route: 'light_rail', network: 'Docklands Light Railway', ref: 'S-L' }, rules), { mode: 'subway', ref: 'DLR' });
+  assert.deepEqual(relationMode({ route: 'tram' }, rules), { mode: 'tram' });
+});
+
+test('lineKeyTags keeps same-ref lines of different operators apart; latinNames swaps Greek names', () => {
+  const els = [
+    { type: 'node', id: 1, lat: 0, lon: 0, tags: { name: 'Αθήνα', 'name:en': 'Athens' } }, { type: 'node', id: 2, lat: 0, lon: 1, tags: { name: 'B' } },
+    { type: 'node', id: 3, lat: 5, lon: 5, tags: { name: 'C' } }, { type: 'node', id: 4, lat: 5, lon: 6, tags: { name: 'D' } },
+    { type: 'relation', id: 10, tags: { route: 'train', ref: 'IC 1', operator: 'OSE' }, members: [stopM(1, 0, 0), stopM(2, 0, 1)] },
+    { type: 'relation', id: 11, tags: { route: 'train', ref: 'IC 1', operator: 'DSB;Other' }, members: [stopM(3, 5, 5), stopM(4, 5, 6)] },
+  ];
+  const net = buildNetwork(els, { modes: ['train'], latinNames: true, lineKeyTags: ['operator'] });
+  assert.deepEqual(net.lines.map((l) => l.id).sort(), ['train-dsb-ic-1', 'train-ose-ic-1']);
+  assert.ok(net.stops.some((x) => x.name === 'Athens'));
+});
+
+test('stripPattern drops platform numbers but keeps numbers in the name', () => {
+  const opts = { stripPattern: ' \\d{2}$' };
+  assert.equal(cleanName('Banacha 05', [], {}, opts), 'Banacha');
+  assert.equal(cleanName('Dywizjonu 303 03', [], {}, opts), 'Dywizjonu 303');
+  assert.equal(cleanName('Dywizjonu 303', [], {}, opts), 'Dywizjonu 303');
 });

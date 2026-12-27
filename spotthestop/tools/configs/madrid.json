@@ -15,11 +15,15 @@
     -3.45
   ],
   "routes": [
-    "rel[\"type\"=\"route\"][\"route\"=\"subway\"]({{bbox}})"
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"][\"network\"=\"Metro de Madrid\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(train)$\"][\"network\"=\"Cercanías Madrid\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(light_rail)$\"][\"network\"=\"Metro Ligero de Madrid\"]({{bbox}})"
   ],
   "stripPrefixes": [],
   "stripSuffixes": [],
   "aliases": {},
   "mergeMeters": 350,
-  "unlockMin": 0.7
+  "unlockMin": 0.7,
+  "trainLinePacks": true,
+  "trainGroup": "Cercanías"
 }

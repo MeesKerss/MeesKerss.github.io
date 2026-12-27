@@ -15,11 +15,15 @@
     16.58
   ],
   "routes": [
-    "rel[\"type\"=\"route\"][\"route\"=\"subway\"]({{bbox}})"
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(train)$\"][\"service\"=\"commuter\"][\"ref\"~\"^S[0-9]\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"operator\"=\"Wiener Linien\"]({{bbox}})"
   ],
   "stripPrefixes": [],
   "stripSuffixes": [],
   "aliases": {},
   "mergeMeters": 350,
-  "unlockMin": 0.7
+  "unlockMin": 0.7,
+  "trainLinePacks": true,
+  "trainGroup": "S-Bahn"
 }

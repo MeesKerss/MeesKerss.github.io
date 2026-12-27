@@ -1,5 +1,4 @@
 // Static data loading (memoized). Paths are relative to /spotthestop/.
-import { buildGraph } from './graph.js';
 
 const cache = new Map();
 const getJSON = async (url) => {
@@ -26,9 +25,4 @@ export async function loadPlace(dataId) {
     }));
   }
   return cache.get(dataId);
-}
-
-// Hop graph restricted to the pack's own lines.
-export function packGraph(placeData, pack) {
-  return buildGraph(pack.lines.map((id) => placeData.linesById[id]).filter(Boolean));
 }

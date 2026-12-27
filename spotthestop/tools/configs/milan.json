@@ -1,0 +1,38 @@
+{
+  "id": "milan",
+  "name": "Milan",
+  "kind": "city",
+  "region": "Europe",
+  "center": [
+    9.19,
+    45.47
+  ],
+  "zoom": 11,
+  "bbox": [
+    45.38,
+    9.04,
+    45.56,
+    9.32
+  ],
+  "routes": [
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"][\"network\"=\"STIBM\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(train)$\"][\"network\"=\"STIBM\"][\"service\"=\"commuter\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"operator\"=\"ATM\"]({{bbox}})"
+  ],
+  "stripPrefixes": [],
+  "stripSuffixes": [],
+  "aliases": {
+    "Via Gonin Via M. di Lorenteggio": "Via Gonin Via M. Di Lorenteggio",
+    "V.le Coni Zugna Via Solari": "Viale Coni Zugna - Via Solari",
+    "Via Bramante Via Sarpi": "Via Bramante - Via Sarpi",
+    "Piazzale Cim. Monumentale - Via Bramante": "Piazzale Cimitero Monumentale - Via Bramante",
+    "V.le Certosa Via Casella": "Viale Certosa - Via Casella",
+    "Via dei Missaglia - Sant'Abbondio": "Via dei Missaglia - Via Sant'Abbondio",
+    "V.le Liguria Viadelle Mimose (Rozzano)": "V.le Liguria Via delle Mimose (Rozzano)",
+    "Via Farini Via Ferrari": "Via Farini - Via Ferrari"
+  },
+  "mergeMeters": 350,
+  "unlockMin": 0.7,
+  "trainLinePacks": true,
+  "trainGroup": "Suburbano"
+}

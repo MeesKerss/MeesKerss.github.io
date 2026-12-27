@@ -1,6 +1,4 @@
 // Pure round state machine (spec §3.3). A run asks every stop once; 3 tries per stop; 3/2/1 points.
-import { hopDistance } from './graph.js';
-import { haversineKm } from './geo.js';
 
 export const MAX_TRIES = 3;
 const POINTS = [3, 2, 1];
@@ -27,7 +25,7 @@ export function currentTarget(run, stopsById) {
   return run.index < run.order.length ? stopsById[run.order[run.index]] : null;
 }
 
-export function guess(run, clickedId, { stopsById, graph }) {
+export function guess(run, clickedId, { stopsById }) {
   const target = currentTarget(run, stopsById);
   const clicked = stopsById[clickedId];
   if (!target || !clicked || run.answered) return null;
@@ -44,18 +42,13 @@ export function guess(run, clickedId, { stopsById, graph }) {
 
   run.tries++;
   if (!run.wrongIds.includes(clickedId)) run.wrongIds.push(clickedId);
-  const hops = graph ? hopDistance(graph, clickedId, target.id) : null;
-  const hint = hops != null
-    ? { kind: 'hops', value: hops }
-    : { kind: 'km', value: Math.round(haversineKm([clicked.lon, clicked.lat], [target.lon, target.lat]) * 10) / 10 };
-
   if (run.tries >= MAX_TRIES) {
     run.streak = 0;
     run.results.push({ id: target.id, points: 0, tries: run.tries });
     run.answered = true;
-    return { outcome: 'reveal', points: 0, hint, clickedName: clicked.name };
+    return { outcome: 'reveal', points: 0, clickedName: clicked.name };
   }
-  return { outcome: 'wrong', points: 0, hint, clickedName: clicked.name };
+  return { outcome: 'wrong', points: 0, clickedName: clicked.name };
 }
 
 export function advance(run) {

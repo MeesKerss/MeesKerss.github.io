@@ -1,7 +1,31 @@
 {
-  "id": "munich", "name": "Munich", "kind": "city", "region": "Europe",
-  "center": [11.57, 48.14], "zoom": 11, "bbox": [48.03, 11.35, 48.30, 11.78],
-  "routes": ["rel[\"type\"=\"route\"][\"route\"=\"subway\"]({{bbox}})"],
-  "stripPrefixes": [], "stripSuffixes": ["(U)"], "aliases": {},
-  "mergeMeters": 350, "unlockMin": 0.7
+  "id": "munich",
+  "name": "Munich",
+  "kind": "city",
+  "region": "Europe",
+  "center": [
+    11.57,
+    48.14
+  ],
+  "zoom": 11,
+  "bbox": [
+    48.03,
+    11.35,
+    48.3,
+    11.78
+  ],
+  "routes": [
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(train)$\"][\"service\"=\"commuter\"][\"ref\"~\"^S[0-9]\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"operator\"=\"Münchner Verkehrsgesellschaft\"][\"ref\"!~\"^[NE]\"]({{bbox}})"
+  ],
+  "stripPrefixes": [],
+  "stripSuffixes": [
+    "(U)"
+  ],
+  "aliases": {},
+  "mergeMeters": 350,
+  "unlockMin": 0.7,
+  "trainLinePacks": true,
+  "trainGroup": "S-Bahn"
 }

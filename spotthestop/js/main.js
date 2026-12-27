@@ -1,9 +1,9 @@
 // App controller: wires data, map, engine and UI. States: globe → place → play → end.
-import { loadPlaces, loadPlace, packGraph } from './data.js';
+import { loadPlaces, loadPlace } from './data.js';
 import * as M from './mapview.js';
 import * as L from './layers.js';
 import * as ui from './ui.js';
-import { tx, nm, lang, initLang } from './lang.js';
+import { tx, nm, initLang } from './lang.js';
 import { createRun, currentTarget, guess, advance, summary, MAX_TRIES } from './engine.js';
 import { nearestStop } from './hit.js';
 import { sfx, unlockAudio, isMuted, setMuted } from './sound.js';
@@ -14,15 +14,11 @@ import {
 
 const app = {
   state: 'boot', map: null, places: [], place: null, data: null,
-  pack: null, run: null, graph: null, hard: false,
+  pack: null, run: null, hard: false,
   busy: false, timer: null, lastPointer: 'mouse',
   progress: loadProgress(),
 };
 globalThis.__fts = app; // debugging/automation handle
-
-const hintText = (h) => (h.kind === 'hops'
-  ? tx(h.value === 1 ? 'hops1' : 'hopsN', { n: h.value })
-  : tx('km', { km: lang() === 'nl' ? h.value.toFixed(1).replace('.', ',') : h.value.toFixed(1) }));
 
 const isMobile = () => innerWidth < 640;
 function setState(s) {
@@ -106,7 +102,6 @@ async function startPack(place, packId, { hard = false, resume = false } = {}) {
   app.place = place;
   app.data = await loadPlace(place.data);
   app.pack = app.data.packs.find((p) => p.id === packId);
-  app.graph = packGraph(app.data, app.pack);
   let run = resume ? getResume(app.progress, packId, app.data.stopsById) : null;
   if (!resume) clearResume(app.progress, packId);
   if (run) {
@@ -119,7 +114,7 @@ async function startPack(place, packId, { hard = false, resume = false } = {}) {
   M.cancelFlight();
   ui.hidePanel(); ui.hideEnd();
   L.showPack(app.map, app.data, app.pack, { hard });
-  markFound();
+  markResults(app.run.results);
   for (const id of app.run.wrongIds) L.setStopState(app.map, id, 'wrong'); // restore marks on a resumed station
   app.map.fitBounds(L.packBounds(app.data, app.pack), { padding: playPadding(), duration: M.reducedMotion() ? 0 : 900, maxZoom: 14.5 });
   ui.setStreak(app.run.streak);
@@ -142,7 +137,7 @@ function onMapClick(e) {
   const id = nearestStop(L.visibleStopPoints(app.map, app.data, app.pack), e.point, radius);
   if (!id) return;
   const target = currentTarget(app.run, app.data.stopsById);
-  const res = guess(app.run, id, { stopsById: app.data.stopsById, graph: app.graph });
+  const res = guess(app.run, id, { stopsById: app.data.stopsById });
   if (!res) return;
   onAnswered(res, app.data.stopsById[id], target);
   if (app.run.answered) persistResume();
@@ -173,7 +168,6 @@ function onAnswered(res, clicked, target) {
   ui.setStreak(app.run.streak);
   if (res.outcome === 'wrong') {
     sfx.wrong();
-    ui.toast(hintText(res.hint), 'hint', 1800);
     return;
   }
   sfx.reveal();
@@ -186,9 +180,9 @@ function onAnswered(res, clicked, target) {
   app.timer = setTimeout(next, 2600);
 }
 
-// Stations already found this round stay green, so progress shows on the map.
-function markFound() {
-  for (const r of app.run.results) if (r.points > 0) L.setStopState(app.map, r.id, 'found');
+// Stations already asked this round stay coloured: green when found, red when missed.
+function markResults(results) {
+  for (const r of results) L.setStopState(app.map, r.id, r.points > 0 ? 'found' : 'missed');
 }
 
 function next() {
@@ -196,17 +190,18 @@ function next() {
   if (app.state !== 'play' || !app.run) return;
   L.clearTags();
   L.resetStopStates(app.map);
-  markFound();
+  markResults(app.run.results);
   L.setLinesVisible(app.map, !app.hard);
   if (advance(app.run)) showCurrent();
   else finishPack();
 }
 
 async function finishPack() {
+  const { results } = app.run;
   const s = summary(app.run);
   const pack = app.pack;
   const prevBest = app.progress.packs[pack.id]?.bestScore ?? -1;
-  const firstTry = app.run.results.filter((r) => r.points === 3).map((r) => r.id);
+  const firstTry = results.filter((r) => r.points === 3).map((r) => r.id);
   recordRun(app.progress, pack.id, s, firstTry);
   clearResume(app.progress, pack.id);
   saveProgress(app.progress);
@@ -227,6 +222,7 @@ async function finishPack() {
       const stop = app.data.stopsById[id];
       L.clearTags();
       L.resetStopStates(app.map);
+      markResults(results);
       L.setStopState(app.map, id, 'reveal');
       L.showTag(app.map, stop, stop.name, 'reveal', 0);
       app.map.easeTo({ center: [stop.lon, stop.lat], zoom: Math.max(app.map.getZoom(), 13), duration: M.reducedMotion() ? 0 : 600 });

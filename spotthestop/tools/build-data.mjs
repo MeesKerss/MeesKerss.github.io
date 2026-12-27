@@ -16,7 +16,9 @@ if (!placeId) { console.error('usage: build-data.mjs <place> [--fresh]'); proces
 const cfg = JSON.parse(await readFile(join(HERE, 'configs', `${placeId}.json`), 'utf8'));
 const MODES = ['subway', 'tram', 'bus', 'ferry', 'train'];
 // Menu order on the globe.
-const ORDER = ['amsterdam', 'rotterdam', 'netherlands', 'berlin', 'hamburg', 'munich', 'frankfurt', 'nuremberg', 'paris', 'london', 'madrid', 'vienna', 'brussels', 'prague', 'stockholm', 'lisbon', 'budapest', 'new-york', 'tokyo'];
+const ORDER = ['amsterdam', 'rotterdam', 'netherlands', 'europe', 'berlin', 'hamburg', 'munich', 'frankfurt', 'nuremberg', 'paris', 'lyon', 'london', 'dublin',
+  'brussels', 'madrid', 'barcelona', 'lisbon', 'milan', 'rome', 'athens', 'vienna', 'prague', 'budapest', 'warsaw', 'copenhagen', 'oslo', 'stockholm', 'helsinki',
+  'new-york', 'tokyo'];
 const isTourist = (t) => t.historic || t['railway:preserved'] || t.tourism || /^(tourist|tourism|heritage)$/.test(t.service || '');
 
 async function fetchGeoJSON(url, cacheKey) {
@@ -60,8 +62,9 @@ async function buildCity() {
   const routeQ = `[out:json][timeout:300];(${selectors})->.r;.r out geom(${bb});node(r.r);out tags;way(r.r)["public_transport"="platform"];out tags;`;
   const els = (await overpass(routeQ, `${placeId}-routes`, { fresh })).filter((e) => e.type !== 'relation' || !isTourist(e.tags || {}));
   const net = buildNetwork(els, {
-    modes: MODES, stripPrefixes: cfg.stripPrefixes || [], stripSuffixes: cfg.stripSuffixes || [], aliases: cfg.aliases || {},
+    modes: MODES, stripPrefixes: cfg.stripPrefixes || [], stripSuffixes: cfg.stripSuffixes || [], stripPattern: cfg.stripPattern || '', aliases: cfg.aliases || {},
     nameTags: cfg.nameTags || ['name'], stationWords: !!cfg.stationWords, mergeMeters: cfg.mergeMeters ?? 300, tolerance: cfg.tolerance ?? 0.00004,
+    modeRules: cfg.modeRules || [], latinNames: !!cfg.latinNames,
   });
   if (cfg.disambiguate) disambiguateNames(net);
 
@@ -105,7 +108,43 @@ async function buildRail() {
   return { net, areas, intercityStops: net.stops.filter((s) => icNames.has(s.name)).map((s) => s.id) };
 }
 
-const built = cfg.kind === 'rail' ? await buildRail() : await buildCity();
+// Pan-European long-distance network; countries from Natural Earth decide which stations count and the country packs.
+async function buildEurope() {
+  const areas = {};
+  for (const f of await fetchGeoJSON(cfg.countriesGeoJSON, 'europe-countries')) {
+    const iso = f.properties.ISO_A2_EH || f.properties.ISO_A2;
+    if (!cfg.countries.includes(iso)) continue;
+    const name = f.properties.NAME_EN || f.properties.NAME;
+    areas[name] = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  }
+  console.log(`  countries: ${Object.keys(areas).length}`);
+  const allPolys = Object.values(areas).flat();
+  const bb = cfg.bbox.join(',');
+  // One query for everything is too big for public Overpass servers: list the routes first (tags only),
+  // then fetch their geometry in cached batches.
+  const listQ = `[out:json][timeout:300];rel["type"="route"]["route"="train"]["service"~"^(high_speed|long_distance|international)$"](${bb});out tags;`;
+  const skipOp = cfg.skipOperators ? new RegExp(cfg.skipOperators) : null;
+  const ids = (await overpass(listQ, `${placeId}-route-list`, { fresh }))
+    .filter((e) => !isTourist(e.tags || {}) && !(skipOp && skipOp.test(e.tags?.operator || ''))).map((e) => e.id);
+  console.log(`  routes: ${ids.length}`);
+  const seen = new Set();
+  const els = [];
+  const BATCH = cfg.batchSize ?? 60;
+  for (let i = 0; i < ids.length; i += BATCH) {
+    const part = ids.slice(i, i + BATCH);
+    const q = `[out:json][timeout:600];rel(id:${part.join(',')})->.r;.r out geom;node(r.r);out tags;way(r.r)["public_transport"="platform"];out tags;`;
+    for (const e of await overpass(q, `${placeId}-routes-${i / BATCH}`, { fresh })) {
+      const k = `${e.type}/${e.id}`;
+      if (!seen.has(k)) { seen.add(k); els.push(e); }
+    }
+  }
+  const net = buildNetwork(els, { modes: ['train'], stripPrefixes: cfg.stripPrefixes || [], stripPattern: cfg.stripPattern || '', aliases: cfg.aliases || {}, nameTags: cfg.nameTags || ['name'],
+    mergeMeters: cfg.mergeMeters, tolerance: cfg.tolerance, latinNames: true, lineKeyTags: ['operator'] });
+  for (const s of net.stops) if (!pointInMultiPolygon([s.lon, s.lat], allPolys)) s.modes = [];
+  return { net, areas };
+}
+
+const built = cfg.kind === 'rail' ? await buildRail() : cfg.kind === 'europe' ? await buildEurope() : await buildCity();
 const { net, areas } = built;
 
 // Drop stops with no remaining modes; prune line stops/edges to kept stops of the line's mode.
@@ -118,7 +157,7 @@ const lines = net.lines.map((l) => ({
   edges: l.edges.filter(([a, b]) => okFor(a, l.mode) && okFor(b, l.mode)),
 })).filter((l) => l.stops.length);
 
-const packs = buildPacks(placeId, { stops, lines }, areas, { kind: cfg.kind, unlockMin: cfg.unlockMin ?? 0.7, minLineStops: cfg.minLineStops ?? 5, intercityStops: built.intercityStops, lineNames: cfg.lineNames });
+const packs = buildPacks(placeId, { stops, lines }, areas, { ...cfg, unlockMin: cfg.unlockMin ?? 0.7, minLineStops: cfg.minLineStops ?? 5, intercityStops: built.intercityStops });
 
 const out = join(DATA, placeId);
 await mkdir(out, { recursive: true });

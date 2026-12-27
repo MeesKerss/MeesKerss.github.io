@@ -1,13 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRun, currentTarget, guess, advance, summary } from '../js/engine.js';
-import { buildGraph } from '../js/graph.js';
 
 const st = (id, name, lon, lat) => ({ id, name: name ?? id.toUpperCase(), lon, lat });
 const stops = [st('a', 'A', 4.90, 52.37), st('b', 'B', 4.91, 52.37), st('c', 'C', 4.92, 52.37), st('f', 'F', 4.95, 52.40)];
 const stopsById = Object.fromEntries(stops.map((s) => [s.id, s]));
-const graph = buildGraph([{ edges: [['a', 'b'], ['b', 'c']] }]);
-const ctx = { stopsById, graph };
+const ctx = { stopsById };
 const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 test('3/2/1 points then reveal', () => {
@@ -25,21 +23,16 @@ test('3/2/1 points then reveal', () => {
   assert.equal(advance(run), false);
 });
 
-test('hint uses hops when connected, km when not', () => {
+test('wrong guess names the clicked stop but gives no distance hint', () => {
   const run = createRun({ stops, order: ['c'] });
-  assert.deepEqual(guess(run, 'a', ctx).hint, { kind: 'hops', value: 2 });
-  const r = guess(run, 'f', ctx);
-  assert.equal(r.hint.kind, 'km');
-  assert.ok(r.hint.value > 2 && r.hint.value < 5, String(r.hint.value));
-  assert.equal(Math.round(r.hint.value * 10), r.hint.value * 10);
-  assert.equal(r.clickedName, 'F');
+  assert.deepEqual(guess(run, 'a', ctx), { outcome: 'wrong', points: 0, clickedName: 'A' });
 });
 
 test('same-name stop counts as correct', () => {
   const twins = [st('k', 'Kerkstraat', 4.88, 52.36), st('k2', 'Kerkstraat', 4.88, 52.39)];
   const byId = Object.fromEntries(twins.map((s) => [s.id, s]));
   const run = createRun({ stops: twins, order: ['k', 'k2'] });
-  assert.equal(guess(run, 'k2', { stopsById: byId, graph }).outcome, 'correct');
+  assert.equal(guess(run, 'k2', { stopsById: byId }).outcome, 'correct');
 });
 
 test('every stop asked exactly once', () => {

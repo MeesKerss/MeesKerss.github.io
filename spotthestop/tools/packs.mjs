@@ -33,6 +33,21 @@ export function buildPacks(placeId, network, areas, config) {
   const mk = (slug, name, mode, group, stopIds, unlock, extra = {}) =>
     add({ id: pid(slug), name, mode, group, stops: stopIds, lines: linesFor(stopIds, mode === 'all' ? ['subway', 'tram', 'bus', 'ferry', 'train'] : [mode]), unlock, ...extra });
 
+  if (config.kind === 'europe') {
+    // Pan-European long-distance rail: busiest hubs, one pack per country, then everything.
+    const all = stopsOfMode('train');
+    const lineCount = new Map(all.map((id) => [id, 0]));
+    for (const l of lines) for (const id of l.stops) if (lineCount.has(id)) lineCount.set(id, lineCount.get(id) + 1);
+    const hubIds = all.slice().sort((a, b) => lineCount.get(b) - lineCount.get(a)).slice(0, config.hubCount ?? 100);
+    const hubs = mk('hubs', 'Major hubs', 'train', 'Europe', hubIds, open);
+    for (const name of Object.keys(areas).sort()) {
+      const ids = inArea(all, areas[name]);
+      if (ids.length >= (config.minCountryStops ?? 8)) mk(`country-${slugify(name)}`, name, 'train', 'Countries', ids, open, { kind: 'area' });
+    }
+    mk('all', 'All stations', 'train', 'All', all, hubs ? accuracy([hubs.id], 1) : open);
+    return packs;
+  }
+
   if (config.kind === 'rail') {
     const all = stopsOfMode('train');
     const ic = mk('intercity', 'Intercity stations', 'train', 'Intercity', all.filter((id) => (config.intercityStops || []).includes(id)), open);
@@ -55,7 +70,7 @@ export function buildPacks(placeId, network, areas, config) {
   const metro = mk('metro', 'All metro stations', 'subway', 'Metro', metroStops, metroLocked ? accuracy(metroLinePacks.map((p) => p.id), 3) : open);
 
   const tramLines = lines.filter((l) => l.mode === 'tram').sort(naturalRef);
-  const tramPacks = tramLines.filter((l) => l.stops.length >= minLine).map((l) => mk(`tram-${slugify(l.ref)}`, `Tram ${l.ref}`, 'tram', 'Tram', l.stops.slice(), open, { focusLines: [l.id], kind: 'line' })).filter(Boolean);
+  const tramPacks = tramLines.filter((l) => l.stops.length >= minLine).map((l) => mk(`tram-${slugify(l.ref)}`, config.lineNames?.[l.ref] ?? (/^\d/.test(l.ref) ? `Tram ${l.ref}` : String(l.ref)), 'tram', 'Tram', l.stops.slice(), open, { focusLines: [l.id], kind: 'line' })).filter(Boolean);
   const tramAll = mk('tram-all', 'All tram stops', 'tram', 'Tram', stopsOfMode('tram'), accuracy(tramPacks.map((p) => p.id), 3));
 
   const busAll = stopsOfMode('bus');
@@ -68,7 +83,16 @@ export function buildPacks(placeId, network, areas, config) {
   mk('bus-all', 'All bus stops', 'bus', 'Bus', busAll, accuracy(busGate.map((p) => p.id), 3));
 
   mk('ferry', 'All ferry stops', 'ferry', 'Ferry', stopsOfMode('ferry'), open);
-  const train = mk('train', 'Train stations', 'train', 'Train', stopsOfMode('train'), open);
+
+  // Suburban rail (S-Bahn, RER, ...): optional per-line packs under the city's own name for it.
+  const trainGroup = config.trainGroup || 'Train';
+  const trainLinePacks = config.trainLinePacks
+    ? lines.filter((l) => l.mode === 'train' && l.stops.length >= minLine).sort(naturalRef)
+      .map((l) => mk(`train-${slugify(l.ref)}`, config.lineNames?.[l.ref] ?? `${config.trainLinePrefix ?? ''}${l.ref}`, 'train', trainGroup, l.stops.slice(), open, { focusLines: [l.id], kind: 'line' }))
+      .filter(Boolean)
+    : [];
+  const train = mk('train', config.trainGroup ? `All ${trainGroup} stations` : 'Train stations', 'train', trainGroup, stopsOfMode('train'),
+    trainLinePacks.length >= 3 ? accuracy(trainLinePacks.map((x) => x.id), 3) : open);
 
   const modesPresent = new Set(stops.flatMap((st) => st.modes));
   if (modesPresent.size < 2) return packs;

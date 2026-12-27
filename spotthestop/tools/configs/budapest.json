@@ -15,11 +15,23 @@
     19.25
   ],
   "routes": [
-    "rel[\"type\"=\"route\"][\"route\"=\"subway\"]({{bbox}})"
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(light_rail)$\"][\"network\"=\"BHÉV\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"operator\"=\"BKK\"][\"ref\"!~\"^N\"]({{bbox}})"
   ],
   "stripPrefixes": [],
   "stripSuffixes": [],
   "aliases": {},
   "mergeMeters": 350,
-  "unlockMin": 0.7
+  "unlockMin": 0.7,
+  "trainLinePacks": true,
+  "trainGroup": "HÉV",
+  "modeRules": [
+    {
+      "tags": {
+        "network": "^BHÉV$"
+      },
+      "mode": "train"
+    }
+  ]
 }

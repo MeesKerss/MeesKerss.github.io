@@ -21,7 +21,16 @@ test('"Line X" becomes "Lijn X"; proper names and stations stay', () => {
   assert.strictEqual(nm(undefined), undefined);
 });
 
+test('new places, countries and suburban-rail packs', () => {
+  assert.strictEqual(nm('Copenhagen'), 'Kopenhagen');
+  assert.strictEqual(nm('Germany'), 'Duitsland');
+  assert.strictEqual(nm('Major hubs'), 'Grote knooppunten');
+  assert.strictEqual(nm('All S-Bahn stations'), 'Alle S-Bahn-stations');
+  assert.strictEqual(nm('All tram stops'), 'Alle tramhaltes');
+  assert.strictEqual(nm('RER A'), 'RER A');
+});
+
 test('UI text fills placeholders', () => {
-  assert.strictEqual(tx('hopsN', { n: 3 }), '3 haltes ervandaan');
+  assert.strictEqual(tx('packStops', { n: 3 }), '3 haltes');
   assert.strictEqual(tx('lockLines', { pct: 70, count: 3, group: 'metro' }), '70% op 3 metrolijnen');
 });

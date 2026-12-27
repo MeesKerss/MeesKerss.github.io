@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export { esc };
-import { tx, nm, initLang } from './lang.js';
+import { tx, nm, initLang, lang } from './lang.js';
 
 export function hideLoading() { $('loading').hidden = true; }
 export function showLoading(text = tx('loading')) { const l = $('loading'); l.textContent = text; l.hidden = false; }
@@ -147,10 +147,16 @@ function lockText(pack, packsById) {
   const u = pack.unlock;
   const of = u.of.map((id) => packsById[id]).filter(Boolean);
   const pct = Math.round(u.min * 100);
-  if (of.length && of.every((p) => p.kind === 'line')) return tx('lockLines', { pct, count: u.count, group: nm(of[0].group).toLowerCase() });
+  if (of.length && of.every((p) => p.kind === 'line')) return tx('lockLines', { pct, count: u.count, group: groupWord(nm(of[0].group)) });
   if (of.length && of.every((p) => p.kind === 'area')) return tx('lockAreas', { pct, count: u.count });
   const names = of.map((p) => nm(p.name));
   return u.count >= names.length ? tx('lockAll', { pct, names: names.join(', ') }) : tx('lockSome', { pct, count: u.count, names: names.join(', ') });
+}
+
+// "Tram" -> "tram" ("3 tram lines"); names like "S-Bahn" or "RER" keep their capitals ("RER-lijnen" in Dutch).
+function groupWord(g) {
+  if (/^[A-Z][a-zà-ÿ]+$/.test(g)) return g.toLowerCase();
+  return lang() === 'nl' ? `${g}-` : g;
 }
 
 export function showPackPicker({ place, places, packs, progress, ringHtml, isUnlocked, canHardMode, resumeFor, onPreview, onPlay, onBack, onSwitch }) {

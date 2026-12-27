@@ -15,7 +15,8 @@
     4.5
   ],
   "routes": [
-    "rel[\"type\"=\"route\"][\"route\"=\"subway\"]({{bbox}})"
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"operator\"=\"STIB/MIVB\"]({{bbox}})"
   ],
   "stripPrefixes": [],
   "stripSuffixes": [],

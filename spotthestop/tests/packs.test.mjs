@@ -109,3 +109,36 @@ test('single-letter refs read "Line A"; config lineNames override', () => {
   const packs = buildPacks('tokyo', metroNet(120, ['A', 'G', 'M']), {}, { kind: 'city', unlockMin: 0.7, lineNames: { G: 'Ginza Line' } });
   assert.deepEqual(packs.filter((p) => p.kind === 'line').map((p) => p.name), ['Line A', 'Ginza Line', 'Line M']);
 });
+
+test('suburban rail: per-line packs under the city name for it, all-stations locked by 3 lines', () => {
+  const stops = Array.from({ length: 12 }, (_, i) => ({ id: `r${i}`, name: `R${i}`, lon: i, lat: 0, modes: ['train'] }));
+  const lines = ['S1', 'S2', 'S3'].map((ref, k) => ({ id: `train-${ref.toLowerCase()}`, ref, mode: 'train', stops: stops.slice(k * 4, k * 4 + 4).map((x) => x.id), edges: [] }));
+  const packs = buildPacks('berlin', { stops, lines }, {}, { kind: 'city', unlockMin: 0.7, minLineStops: 3, trainLinePacks: true, trainGroup: 'S-Bahn' });
+  assert.deepEqual(packs.filter((p) => p.kind === 'line').map((p) => [p.id, p.name, p.group]),
+    [['berlin/train-s1', 'S1', 'S-Bahn'], ['berlin/train-s2', 'S2', 'S-Bahn'], ['berlin/train-s3', 'S3', 'S-Bahn']]);
+  const all = packs.find((p) => p.id === 'berlin/train');
+  assert.equal(all.name, 'All S-Bahn stations');
+  assert.deepEqual(all.unlock, { type: 'accuracy', min: 0.7, of: ['berlin/train-s1', 'berlin/train-s2', 'berlin/train-s3'], count: 3 });
+});
+
+test('tram packs: numbered refs get "Tram", named refs stay', () => {
+  const stops = [s('a', 0, 0, ['tram']), s('b', 1, 0, ['tram'])];
+  const lines = [{ id: 'tram-3', ref: '3', mode: 'tram', stops: ['a', 'b'], edges: [] }, { id: 'tram-t3a', ref: 'T3a', mode: 'tram', stops: ['a', 'b'], edges: [] }];
+  const names = buildPacks('paris', { stops, lines }, {}, { kind: 'city', minLineStops: 1 }).filter((p) => p.kind === 'line').map((p) => p.name);
+  assert.deepEqual(names, ['Tram 3', 'T3a']);
+});
+
+test('europe kind: hubs by line count, country packs above the minimum, all locked by hubs', () => {
+  const stops = [s('hub', 1, 1, ['train']), s('x', 2, 2, ['train']), s('y', 3, 3, ['train']), s('far', 12, 12, ['train'])];
+  const lines = [
+    { id: 'l1', mode: 'train', stops: ['hub', 'x'], edges: [] },
+    { id: 'l2', mode: 'train', stops: ['hub', 'y'], edges: [] },
+    { id: 'l3', mode: 'train', stops: ['hub', 'far'], edges: [] },
+  ];
+  const packs = buildPacks('europe', { stops, lines }, { Germany: sq(0, 0, 5, 5), Italy: sq(10, 10, 20, 20) },
+    { kind: 'europe', unlockMin: 0.7, hubCount: 1, minCountryStops: 2 });
+  assert.deepEqual(packs.map((p) => p.id), ['europe/hubs', 'europe/country-germany', 'europe/all']);
+  assert.deepEqual(packs[0].stops, ['hub']);
+  assert.equal(packs[1].stops.length, 3);
+  assert.deepEqual(packs[2].unlock, { type: 'accuracy', min: 0.7, of: ['europe/hubs'], count: 1 });
+});

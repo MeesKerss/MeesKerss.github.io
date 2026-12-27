@@ -67,6 +67,28 @@
       "region": "Netherlands"
     },
     {
+      "id": "europe",
+      "name": "Europe",
+      "center": [
+        10,
+        50
+      ],
+      "zoom": 3.8,
+      "bounds": [
+        [
+          -9.69848,
+          36.7113
+        ],
+        [
+          28.63142,
+          68.43511
+        ]
+      ],
+      "data": "europe",
+      "stopCount": 2476,
+      "region": "Europe"
+    },
+    {
       "id": "berlin",
       "name": "Berlin",
       "center": [
@@ -76,16 +98,16 @@
       "zoom": 11,
       "bounds": [
         [
-          13.19987,
-          52.4166
+          13.09274,
+          52.33678
         ],
         [
-          13.63322,
-          52.59566
+          13.76043,
+          52.67594
         ]
       ],
       "data": "berlin",
-      "stopCount": 170,
+      "stopCount": 644,
       "region": "Europe"
     },
     {
@@ -98,16 +120,16 @@
       "zoom": 11,
       "bounds": [
         [
-          9.94408,
-          53.5281
+          9.70541,
+          53.45698
         ],
         [
-          10.28694,
+          10.31448,
           53.70789
         ]
       ],
       "data": "hamburg",
-      "stopCount": 93,
+      "stopCount": 149,
       "region": "Europe"
     },
     {
@@ -120,16 +142,16 @@
       "zoom": 11,
       "bounds": [
         [
-          11.47358,
-          48.08835
+          11.35359,
+          48.03124
         ],
         [
-          11.70346,
-          48.2647
+          11.76446,
+          48.29098
         ]
       ],
       "data": "munich",
-      "stopCount": 96,
+      "stopCount": 320,
       "region": "Europe"
     },
     {
@@ -142,16 +164,16 @@
       "zoom": 11,
       "bounds": [
         [
-          8.53748,
-          50.09922
+          8.45489,
+          50.00193
         ],
         [
-          8.75375,
-          50.21902
+          8.83821,
+          50.25264
         ]
       ],
       "data": "frankfurt",
-      "stopCount": 84,
+      "stopCount": 260,
       "region": "Europe"
     },
     {
@@ -164,16 +186,16 @@
       "zoom": 11,
       "bounds": [
         [
-          10.95753,
-          49.3987
+          10.92463,
+          49.33839
         ],
         [
-          11.14055,
-          49.49398
+          11.17441,
+          49.51773
         ]
       ],
       "data": "nuremberg",
-      "stopCount": 49,
+      "stopCount": 148,
       "region": "Europe"
     },
     {
@@ -186,16 +208,38 @@
       "zoom": 11,
       "bounds": [
         [
-          2.22831,
-          48.72844
+          2.15141,
+          48.70061
         ],
         [
-          2.48034,
-          48.94597
+          2.58324,
+          48.99398
         ]
       ],
       "data": "paris",
-      "stopCount": 327,
+      "stopCount": 672,
+      "region": "Europe"
+    },
+    {
+      "id": "lyon",
+      "name": "Lyon",
+      "center": [
+        4.84,
+        45.76
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          4.80434,
+          45.68822
+        ],
+        [
+          4.97599,
+          45.7866
+        ]
+      ],
+      "data": "lyon",
+      "stopCount": 139,
       "region": "Europe"
     },
     {
@@ -208,60 +252,38 @@
       "zoom": 11,
       "bounds": [
         [
-          -0.6109,
+          -0.6472,
           51.40239
         ],
         [
-          0.2518,
+          0.29966,
           51.7054
         ]
       ],
       "data": "london",
-      "stopCount": 267,
+      "stopCount": 473,
       "region": "Europe"
     },
     {
-      "id": "madrid",
-      "name": "Madrid",
+      "id": "dublin",
+      "name": "Dublin",
       "center": [
-        -3.7,
-        40.42
+        -6.26,
+        53.35
       ],
       "zoom": 11,
       "bounds": [
         [
-          -3.87441,
-          40.28229
+          -6.41892,
+          53.25061
         ],
         [
-          -3.47779,
-          40.55985
+          -6.10319,
+          53.41768
         ]
       ],
-      "data": "madrid",
-      "stopCount": 241,
-      "region": "Europe"
-    },
-    {
-      "id": "vienna",
-      "name": "Vienna",
-      "center": [
-        16.37,
-        48.21
-      ],
-      "zoom": 11,
-      "bounds": [
-        [
-          16.26084,
-          48.1305
-        ],
-        [
-          16.50841,
-          48.27759
-        ]
-      ],
-      "data": "vienna",
-      "stopCount": 99,
+      "data": "dublin",
+      "stopCount": 89,
       "region": "Europe"
     },
     {
@@ -275,15 +297,169 @@
       "bounds": [
         [
           4.26708,
-          50.81222
+          50.78021
         ],
         [
-          4.46411,
-          50.89693
+          4.49979,
+          50.90847
         ]
       ],
       "data": "brussels",
-      "stopCount": 60,
+      "stopCount": 335,
+      "region": "Europe"
+    },
+    {
+      "id": "madrid",
+      "name": "Madrid",
+      "center": [
+        -3.7,
+        40.42
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          -3.89742,
+          40.25552
+        ],
+        [
+          -3.47779,
+          40.59837
+        ]
+      ],
+      "data": "madrid",
+      "stopCount": 388,
+      "region": "Europe"
+    },
+    {
+      "id": "barcelona",
+      "name": "Barcelona",
+      "center": [
+        2.16,
+        41.39
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          2.03528,
+          41.30383
+        ],
+        [
+          2.24422,
+          41.46233
+        ]
+      ],
+      "data": "barcelona",
+      "stopCount": 204,
+      "region": "Europe"
+    },
+    {
+      "id": "lisbon",
+      "name": "Lisbon",
+      "center": [
+        -9.14,
+        38.72
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          -9.23199,
+          38.69502
+        ],
+        [
+          -9.09972,
+          38.79327
+        ]
+      ],
+      "data": "lisbon",
+      "stopCount": 157,
+      "region": "Europe"
+    },
+    {
+      "id": "milan",
+      "name": "Milan",
+      "center": [
+        9.19,
+        45.47
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          9.04371,
+          45.38061
+        ],
+        [
+          9.29857,
+          45.55977
+        ]
+      ],
+      "data": "milan",
+      "stopCount": 514,
+      "region": "Europe"
+    },
+    {
+      "id": "rome",
+      "name": "Rome",
+      "center": [
+        12.49,
+        41.89
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          12.36079,
+          41.7835
+        ],
+        [
+          12.6465,
+          41.94687
+        ]
+      ],
+      "data": "rome",
+      "stopCount": 177,
+      "region": "Europe"
+    },
+    {
+      "id": "athens",
+      "name": "Athens",
+      "center": [
+        23.73,
+        37.98
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          23.63978,
+          37.88116
+        ],
+        [
+          23.94473,
+          38.07339
+        ]
+      ],
+      "data": "athens",
+      "stopCount": 115,
+      "region": "Europe"
+    },
+    {
+      "id": "vienna",
+      "name": "Vienna",
+      "center": [
+        16.37,
+        48.21
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          16.20135,
+          48.10524
+        ],
+        [
+          16.5645,
+          48.32404
+        ]
+      ],
+      "data": "vienna",
+      "stopCount": 527,
       "region": "Europe"
     },
     {
@@ -297,15 +473,103 @@
       "bounds": [
         [
           14.29116,
-          50.02789
+          50.00222
         ],
         [
           14.57676,
-          50.12663
+          50.13261
         ]
       ],
       "data": "prague",
-      "stopCount": 57,
+      "stopCount": 313,
+      "region": "Europe"
+    },
+    {
+      "id": "budapest",
+      "name": "Budapest",
+      "center": [
+        19.05,
+        47.5
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          18.9642,
+          47.40958
+        ],
+        [
+          19.24902,
+          47.59821
+        ]
+      ],
+      "data": "budapest",
+      "stopCount": 395,
+      "region": "Europe"
+    },
+    {
+      "id": "warsaw",
+      "name": "Warsaw",
+      "center": [
+        21.01,
+        52.23
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          20.8978,
+          52.13207
+        ],
+        [
+          21.11884,
+          52.34067
+        ]
+      ],
+      "data": "warsaw",
+      "stopCount": 290,
+      "region": "Europe"
+    },
+    {
+      "id": "copenhagen",
+      "name": "Copenhagen",
+      "center": [
+        12.57,
+        55.68
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          12.4925,
+          55.61937
+        ],
+        [
+          12.64922,
+          55.71184
+        ]
+      ],
+      "data": "copenhagen",
+      "stopCount": 44,
+      "region": "Europe"
+    },
+    {
+      "id": "oslo",
+      "name": "Oslo",
+      "center": [
+        10.75,
+        59.92
+      ],
+      "zoom": 11,
+      "bounds": [
+        [
+          10.62322,
+          59.85387
+        ],
+        [
+          10.89641,
+          59.98052
+        ]
+      ],
+      "data": "oslo",
+      "stopCount": 154,
       "region": "Europe"
     },
     {
@@ -319,59 +583,37 @@
       "bounds": [
         [
           17.81272,
-          59.23501
+          59.20556
         ],
         [
-          18.13299,
-          59.41568
+          18.19374,
+          59.44379
         ]
       ],
       "data": "stockholm",
-      "stopCount": 98,
+      "stopCount": 165,
       "region": "Europe"
     },
     {
-      "id": "lisbon",
-      "name": "Lisbon",
+      "id": "helsinki",
+      "name": "Helsinki",
       "center": [
-        -9.14,
-        38.72
+        24.94,
+        60.18
       ],
       "zoom": 11,
       "bounds": [
         [
-          -9.22412,
-          38.70612
+          24.63636,
+          60.14154
         ],
         [
-          -9.09972,
-          38.79327
+          25.14245,
+          60.23914
         ]
       ],
-      "data": "lisbon",
-      "stopCount": 50,
-      "region": "Europe"
-    },
-    {
-      "id": "budapest",
-      "name": "Budapest",
-      "center": [
-        19.05,
-        47.5
-      ],
-      "zoom": 11,
-      "bounds": [
-        [
-          19.02025,
-          47.46373
-        ],
-        [
-          19.14803,
-          47.56033
-        ]
-      ],
-      "data": "budapest",
-      "stopCount": 48,
+      "data": "helsinki",
+      "stopCount": 170,
       "region": "Europe"
     },
     {

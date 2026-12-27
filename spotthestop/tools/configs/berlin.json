@@ -15,14 +15,27 @@
     13.77
   ],
   "routes": [
-    "rel[\"type\"=\"route\"][\"route\"=\"subway\"]({{bbox}})"
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(light_rail)$\"][\"operator\"=\"S-Bahn Berlin GmbH\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"operator\"=\"Berliner Verkehrsbetriebe\"]({{bbox}})"
   ],
   "stripPrefixes": [
     "S+U",
-    "U"
+    "U",
+    "S"
   ],
   "stripSuffixes": [],
   "aliases": {},
   "mergeMeters": 350,
-  "unlockMin": 0.7
+  "unlockMin": 0.7,
+  "trainLinePacks": true,
+  "trainGroup": "S-Bahn",
+  "modeRules": [
+    {
+      "tags": {
+        "route": "^light_rail$"
+      },
+      "mode": "train"
+    }
+  ]
 }

@@ -10,7 +10,7 @@ export function slugify(s) {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-export function cleanName(raw, stripPrefixes = [], aliases = {}, { stationWords = false, stripSuffixes = [] } = {}) {
+export function cleanName(raw, stripPrefixes = [], aliases = {}, { stationWords = false, stripSuffixes = [], stripPattern = '' } = {}) {
   let name = String(raw).trim().replace(/\s+/g, ' ')
     .replace(/\s*[–—]\s*/g, ' - ') // en/em dash -> " - "
     .replace(/[‘’]/g, "'");
@@ -25,6 +25,7 @@ export function cleanName(raw, stripPrefixes = [], aliases = {}, { stationWords 
   for (const suf of stripSuffixes) {
     if (name.endsWith(' ' + suf) && name.length > suf.length + 1) { name = name.slice(0, -suf.length - 1).trim(); break; }
   }
+  if (stripPattern) name = name.replace(new RegExp(stripPattern), '').trim() || name; // e.g. platform numbers: "Banacha 05"
   if (stationWords) {
     const m = name.match(/^Station (.+)$/) || name.match(/^([A-Z][a-z]{2,})station$/);
     if (m) name = m[1];
@@ -43,10 +44,26 @@ function memberPoint(m) {
   return null;
 }
 
+// Mode (and optionally a shared line ref) of a route relation: the first matching config rule
+// ({ tags: { key: regex }, mode, ref? }), else by its route tag.
+export function relationMode(tags, modeRules = []) {
+  const r = modeRules.find((x) => Object.entries(x.tags).every(([k, re]) => new RegExp(re).test(tags[k] || '')));
+  return r ? { mode: r.mode, ref: r.ref } : { mode: MODE_MAP[tags.route] };
+}
+
+const NON_LATIN = /[Ͱ-ϿЀ-ӿ]/; // Greek, Cyrillic
+
 export function buildNetwork(elements, opts) {
-  const { modes, stripPrefixes = [], aliases = {}, mergeMeters = 300, tolerance = 0.00005, stationWords = false, stripSuffixes = [], nameTags = ['name'] } = opts;
+  const { modes, stripPrefixes = [], aliases = {}, mergeMeters = 300, tolerance = 0.00005, stationWords = false, stripSuffixes = [], stripPattern = '', nameTags = ['name'],
+    modeRules = [], latinNames = false, lineKeyTags = [] } = opts;
   const tags = new Map();
-  const nameOf = (m) => { const t = tags.get(`${m.type}/${m.ref}`); return t && nameTags.map((k) => t[k]).find(Boolean); };
+  const nameOf = (m) => {
+    const t = tags.get(`${m.type}/${m.ref}`);
+    if (!t) return undefined;
+    const n = nameTags.map((k) => t[k]).find(Boolean);
+    if (latinNames && n && NON_LATIN.test(n)) return t['name:en'] || t['name:latin'] || t.int_name || n;
+    return n;
+  };
   for (const el of elements) if (el.type !== 'relation' && el.tags) tags.set(`${el.type}/${el.id}`, el.tags);
 
   const clusters = []; // { name, first:[lon,lat], sumLon, sumLat, n, modes:Set }
@@ -67,7 +84,7 @@ export function buildNetwork(elements, opts) {
   const lineMap = new Map();
   for (const rel of elements) {
     if (rel.type !== 'relation' || !rel.tags) continue;
-    const mode = MODE_MAP[rel.tags.route];
+    const { mode, ref: ruleRef } = relationMode(rel.tags, modeRules);
     if (!mode || !modes.includes(mode)) continue;
     const members = rel.members || [];
     let stopMembers = members.filter((m) => STOP_ROLE.test(m.role || ''));
@@ -79,12 +96,14 @@ export function buildNetwork(elements, opts) {
       const raw = nameOf(m);
       const pt = memberPoint(m);
       if (!raw || !pt) continue;
-      const c = clusterFor(cleanName(raw, stripPrefixes, aliases, { stationWords, stripSuffixes }), pt, mode);
+      const c = clusterFor(cleanName(raw, stripPrefixes, aliases, { stationWords, stripSuffixes, stripPattern }), pt, mode);
       if (seq[seq.length - 1] !== c) seq.push(c);
     }
     // No ref: key by the route name without its direction part ("Bakerloo line: A → B" -> "Bakerloo line").
-    const ref = rel.tags.ref || (rel.tags.name ? rel.tags.name.split(':')[0].trim() : String(rel.id));
-    const id = `${mode}-${slugify(ref)}`;
+    const ref = ruleRef || rel.tags.ref || (rel.tags.name ? rel.tags.name.split(':')[0].trim() : String(rel.id));
+    // lineKeyTags (e.g. operator) keeps same-ref lines of different operators apart.
+    const key = lineKeyTags.map((k) => (rel.tags[k] || '').split(/[;,]/)[0].trim()).filter(Boolean).concat(ref).join(' ');
+    const id = `${mode}-${slugify(key) || rel.id}`;
     if (!lineMap.has(id)) {
       lineMap.set(id, { id, ref, mode, colour: rel.tags.colour || '#111', name: rel.tags.name || ref, ways: new Map(), stops: new Set(), pairs: [] });
     }

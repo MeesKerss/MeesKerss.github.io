@@ -1,0 +1,26 @@
+{
+  "id": "helsinki",
+  "name": "Helsinki",
+  "kind": "city",
+  "region": "Europe",
+  "center": [
+    24.94,
+    60.18
+  ],
+  "zoom": 11,
+  "bbox": [
+    60.12,
+    24.6,
+    60.3,
+    25.2
+  ],
+  "routes": [
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"ref\"!~\"^N\"]({{bbox}})"
+  ],
+  "stripPrefixes": [],
+  "stripSuffixes": [],
+  "aliases": {},
+  "mergeMeters": 350,
+  "unlockMin": 0.7
+}

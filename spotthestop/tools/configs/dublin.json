@@ -1,0 +1,27 @@
+{
+  "id": "dublin",
+  "name": "Dublin",
+  "kind": "city",
+  "region": "Europe",
+  "center": [
+    -6.26,
+    53.35
+  ],
+  "zoom": 11,
+  "bbox": [
+    53.25,
+    -6.42,
+    53.45,
+    -6.1
+  ],
+  "routes": [
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(train)$\"][\"name\"~\"DART\"]({{bbox}})"
+  ],
+  "stripPrefixes": [],
+  "stripSuffixes": [],
+  "aliases": {},
+  "mergeMeters": 350,
+  "unlockMin": 0.7,
+  "trainGroup": "DART"
+}

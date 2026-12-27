@@ -1,0 +1,26 @@
+{
+  "id": "barcelona",
+  "name": "Barcelona",
+  "kind": "city",
+  "region": "Europe",
+  "center": [
+    2.16,
+    41.39
+  ],
+  "zoom": 11,
+  "bbox": [
+    41.3,
+    2,
+    41.5,
+    2.3
+  ],
+  "routes": [
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"][\"network\"=\"Metro de Barcelona\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"operator\"=\"TRAM\"]({{bbox}})"
+  ],
+  "stripPrefixes": [],
+  "stripSuffixes": [],
+  "aliases": {},
+  "mergeMeters": 350,
+  "unlockMin": 0.7
+}

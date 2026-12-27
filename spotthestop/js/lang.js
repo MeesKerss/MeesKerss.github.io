@@ -16,7 +16,7 @@ const DICT = I.withCommon({
     prevPlace: 'Vorige plaats', nextPlace: 'Volgende plaats', lines: 'Lijnen ({n})',
     locked: 'Op slot — speel eerst de kleinere pakketten.', hard: 'Moeilijk', noLines: 'geen lijnen',
     cont: 'Verder {a}/{b}', restartShort: 'Opnieuw', play: 'Spelen', soundOn: 'Geluid aan', soundOff: 'Geluid uit',
-    hops1: '1 halte ervandaan', hopsN: '{n} haltes ervandaan', km: '{km} km ervandaan', hardTag: ' · Moeilijk',
+    hardTag: ' · Moeilijk',
     hereItIs: 'Hier is het'
   },
   en: {
@@ -31,7 +31,7 @@ const DICT = I.withCommon({
     prevPlace: 'Previous place', nextPlace: 'Next place', lines: 'Lines ({n})',
     locked: 'Locked — keep playing the smaller packs.', hard: 'Hard mode', noLines: 'no lines',
     cont: 'Continue {a}/{b}', restartShort: 'Restart', play: 'Play', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
-    hops1: '1 stop away', hopsN: '{n} stops away', km: '{km} km away', hardTag: ' · Hard',
+    hardTag: ' · Hard',
     hereItIs: 'Here it is'
   }
 });
@@ -42,8 +42,18 @@ const NAMES_NL = {
   // places
   'Berlin': 'Berlijn', 'Munich': 'München', 'Nuremberg': 'Neurenberg', 'Paris': 'Parijs', 'London': 'Londen',
   'Vienna': 'Wenen', 'Brussels': 'Brussel', 'Prague': 'Praag', 'Lisbon': 'Lissabon', 'Tokyo': 'Tokio',
+  'Milan': 'Milaan', 'Copenhagen': 'Kopenhagen', 'Warsaw': 'Warschau', 'Athens': 'Athene',
+  // countries (Europe place)
+  'Germany': 'Duitsland', 'France': 'Frankrijk', 'Belgium': 'België', 'Spain': 'Spanje', 'Italy': 'Italië',
+  'United Kingdom': 'Verenigd Koninkrijk', 'Switzerland': 'Zwitserland', 'Austria': 'Oostenrijk', 'Poland': 'Polen',
+  'Czech Republic': 'Tsjechië', 'Czechia': 'Tsjechië', 'Denmark': 'Denemarken', 'Sweden': 'Zweden', 'Norway': 'Noorwegen',
+  'Ireland': 'Ierland', 'Luxembourg': 'Luxemburg', 'Hungary': 'Hongarije', 'Slovakia': 'Slowakije', 'Slovenia': 'Slovenië',
+  'Croatia': 'Kroatië', 'Romania': 'Roemenië', 'Bulgaria': 'Bulgarije', 'Greece': 'Griekenland', 'Serbia': 'Servië',
+  'Bosnia and Herzegovina': 'Bosnië en Herzegovina', 'North Macedonia': 'Noord-Macedonië', 'Albania': 'Albanië',
+  'Estonia': 'Estland', 'Latvia': 'Letland', 'Lithuania': 'Litouwen',
   // transport groups
-  'Ferry': 'Veerpont', 'Train': 'Trein', 'Everything': 'Alles', 'Provinces': 'Provincies', 'All': 'Alles',
+  'Ferry': 'Veerpont', 'Train': 'Trein', 'Everything': 'Alles', 'Provinces': 'Provincies', 'All': 'Alles', 'Countries': 'Landen',
+  'Major hubs': 'Grote knooppunten',
   // whole-network packs
   'All metro stations': 'Alle metrostations', 'All tram stops': 'Alle tramhaltes', 'All bus stops': 'Alle bushaltes',
   'All ferry stops': 'Alle veerhaltes', 'Train stations': 'Treinstations', 'Intercity stations': 'Intercitystations',
@@ -57,7 +67,9 @@ export function nm(s) {
   if (s == null || I.getLang() !== 'nl') return s;
   if (NAMES_NL[s]) return NAMES_NL[s];
   const m = /^Line (.+)$/.exec(s);
-  return m ? 'Lijn ' + m[1] : s;
+  if (m) return 'Lijn ' + m[1];
+  const all = /^All (.+) stations$/.exec(s); // "All S-Bahn stations"
+  return all ? `Alle ${all[1]}-stations` : s;
 }
 
 // Fills the page's data-i18n attributes and turns [data-lang-toggle] into the NL | EN switch.

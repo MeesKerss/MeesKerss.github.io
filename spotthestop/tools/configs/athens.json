@@ -1,0 +1,31 @@
+{
+  "id": "athens",
+  "name": "Athens",
+  "kind": "city",
+  "region": "Europe",
+  "center": [
+    23.73,
+    37.98
+  ],
+  "zoom": 11,
+  "bbox": [
+    37.88,
+    23.6,
+    38.1,
+    23.95
+  ],
+  "routes": [
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(tram)$\"][\"ref\"!~\"^N\"]({{bbox}})"
+  ],
+  "stripPrefixes": [],
+  "stripSuffixes": [],
+  "aliases": {},
+  "mergeMeters": 350,
+  "unlockMin": 0.7,
+  "latinNames": true,
+  "nameTags": [
+    "name:en",
+    "name"
+  ]
+}

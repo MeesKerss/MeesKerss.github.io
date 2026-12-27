@@ -1,0 +1,28 @@
+{
+  "id": "copenhagen",
+  "name": "Copenhagen",
+  "kind": "city",
+  "region": "Europe",
+  "center": [
+    12.57,
+    55.68
+  ],
+  "zoom": 11,
+  "bbox": [
+    55.58,
+    12.4,
+    55.78,
+    12.68
+  ],
+  "routes": [
+    "rel[\"type\"=\"route\"][\"route\"~\"^(subway)$\"]({{bbox}})",
+    "rel[\"type\"=\"route\"][\"route\"~\"^(train)$\"][\"network\"~\"S-tog\"]({{bbox}})"
+  ],
+  "stripPrefixes": [],
+  "stripSuffixes": [],
+  "aliases": {},
+  "mergeMeters": 350,
+  "unlockMin": 0.7,
+  "trainLinePacks": true,
+  "trainGroup": "S-tog"
+}

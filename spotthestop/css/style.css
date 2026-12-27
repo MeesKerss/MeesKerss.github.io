@@ -9,6 +9,7 @@
   --correct: #16a34a;
   --wrong: #dc2626;
   --reveal: #d97706;
+  --missed: #dc2626; /* the answer shown after three wrong guesses */
   --shadow: 0 4px 40px rgba(0, 0, 0, .08);
   --shadow-sm: 0 2px 14px rgba(0, 0, 0, .08);
   --radius: 20px;
@@ -110,8 +111,7 @@ body.playing .home-link { display: none; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.good { background: var(--correct); }
-.toast.hint { background: var(--ink); }
-.toast.reveal { background: var(--reveal); }
+.toast.reveal { background: var(--missed); }
 
 /* ── Map tags + pulse ───────────────────────── */
 .fts-tag .maplibregl-popup-content {
@@ -120,15 +120,15 @@ body.playing .home-link { display: none; }
 }
 .fts-tag-wrong .maplibregl-popup-content { background: var(--wrong); }
 .fts-tag-correct .maplibregl-popup-content { background: var(--correct); }
-.fts-tag-reveal .maplibregl-popup-content { background: var(--reveal); }
+.fts-tag-reveal .maplibregl-popup-content { background: var(--missed); }
 .fts-tag-wrong .maplibregl-popup-tip { border-top-color: var(--wrong); border-bottom-color: var(--wrong); }
 .fts-tag-correct .maplibregl-popup-tip { border-top-color: var(--correct); border-bottom-color: var(--correct); }
-.fts-tag-reveal .maplibregl-popup-tip { border-top-color: var(--reveal); border-bottom-color: var(--reveal); }
+.fts-tag-reveal .maplibregl-popup-tip { border-top-color: var(--missed); border-bottom-color: var(--missed); }
 .fts-tag .maplibregl-popup-tip { border-left-color: transparent !important; border-right-color: transparent !important; }
 
 .fts-pulse { width: 18px; height: 18px; border-radius: 50%; pointer-events: none; }
 .fts-pulse::before, .fts-pulse::after {
-  content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--reveal);
+  content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--missed);
   animation: ring 1.4s ease-out infinite;
 }
 .fts-pulse::after { animation-delay: .7s; }
@@ -251,7 +251,7 @@ body:not([data-state="globe"]) .place-marker-wrap { visibility: hidden !importan
 .end-missed-lbl { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--faint); text-align: left; margin-bottom: .4rem; }
 .end-missed { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1.2rem; max-height: 140px; overflow: auto; }
 .end-missed button { font-size: .75rem; font-weight: 600; padding: .4rem .65rem; border-radius: 50px; box-shadow: inset 0 0 0 1.5px var(--line); }
-.end-missed button:hover { box-shadow: inset 0 0 0 1.5px var(--reveal); color: var(--reveal); }
+.end-missed button:hover { box-shadow: inset 0 0 0 1.5px var(--missed); color: var(--missed); }
 .end-actions { display: flex; gap: .5rem; }
 .end-actions .btn { flex: 1; }
 
