@@ -142,3 +142,12 @@ test('europe kind: hubs by line count, country packs above the minimum, all lock
   assert.equal(packs[1].stops.length, 3);
   assert.deepEqual(packs[2].unlock, { type: 'accuracy', min: 0.7, of: ['europe/hubs'], count: 1 });
 });
+
+test('europe hubs: named stations first, then busiest, capped per country and spread out', () => {
+  const stops = [s('a1', 1, 1, ['train']), s('a2', 1.01, 1, ['train']), s('a3', 3, 3, ['train']), s('a4', 4, 1, ['train']), s('b1', 12, 12, ['train']), s('b2', 15, 15, ['train'])];
+  const lines = [['a1', 'a2', 'a3', 'a4', 'b2'], ['a1', 'a2', 'a3', 'a4'], ['a1', 'a2', 'a3'], ['a1', 'a2'], ['a1', 'b1']]
+    .map((ids, i) => ({ id: `l${i}`, mode: 'train', stops: ids, edges: [] }));
+  const hubs = (cfg) => buildPacks('europe', { stops, lines }, { A: sq(0, 0, 5, 5), B: sq(10, 10, 20, 20) }, { kind: 'europe', hubCount: 4, ...cfg })[0].stops;
+  assert.deepEqual(hubs({}), ['a1', 'a2', 'a3', 'a4']);
+  assert.deepEqual(hubs({ hubsPerCountry: 2, hubSpacingKm: 50, hubInclude: [stops[5].name] }), ['b2', 'a1', 'a3', 'b1']);
+});

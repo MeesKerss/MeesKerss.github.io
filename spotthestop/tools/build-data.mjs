@@ -4,7 +4,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { overpass } from './overpass.mjs';
-import { buildNetwork, relationPolygons, disambiguateNames } from './osm.mjs';
+import { buildNetwork, relationPolygons, disambiguateNames, adoptCoastal } from './osm.mjs';
 import { buildPacks } from './packs.mjs';
 import { pointInMultiPolygon } from '../js/geo.js';
 
@@ -111,14 +111,14 @@ async function buildRail() {
 // Pan-European long-distance network; countries from Natural Earth decide which stations count and the country packs.
 async function buildEurope() {
   const areas = {};
+  const others = [];
   for (const f of await fetchGeoJSON(cfg.countriesGeoJSON, 'europe-countries')) {
     const iso = f.properties.ISO_A2_EH || f.properties.ISO_A2;
-    if (!cfg.countries.includes(iso)) continue;
-    const name = f.properties.NAME_EN || f.properties.NAME;
-    areas[name] = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    if (!cfg.countries.includes(iso)) { others.push(...polys); continue; }
+    areas[f.properties.NAME_EN || f.properties.NAME] = polys;
   }
   console.log(`  countries: ${Object.keys(areas).length}`);
-  const allPolys = Object.values(areas).flat();
   const bb = cfg.bbox.join(',');
   // One query for everything is too big for public Overpass servers: list the routes first (tags only),
   // then fetch their geometry in cached batches.
@@ -139,7 +139,9 @@ async function buildEurope() {
     }
   }
   const net = buildNetwork(els, { modes: ['train'], stripPrefixes: cfg.stripPrefixes || [], stripPattern: cfg.stripPattern || '', aliases: cfg.aliases || {}, nameTags: cfg.nameTags || ['name'],
-    mergeMeters: cfg.mergeMeters, tolerance: cfg.tolerance, latinNames: true, lineKeyTags: ['operator'] });
+    mergeMeters: cfg.mergeMeters, tolerance: cfg.tolerance, latinNames: true, lineKeyTags: ['operator'], stationFixes: cfg.stationFixes || [] });
+  console.log(`  coastal: ${adoptCoastal(net.stops, areas, others, cfg.coastKm ?? 0).join(', ')}`);
+  const allPolys = Object.values(areas).flat();
   for (const s of net.stops) if (!pointInMultiPolygon([s.lon, s.lat], allPolys)) s.modes = [];
   return { net, areas };
 }

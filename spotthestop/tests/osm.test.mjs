@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildNetwork, cleanName, slugify, disambiguateNames, relationMode } from '../tools/osm.mjs';
+import { buildNetwork, cleanName, slugify, disambiguateNames, relationMode, adoptCoastal } from '../tools/osm.mjs';
+import { pointInMultiPolygon } from '../js/geo.js';
 
 const node = (id, name, lat, lon) => ({ type: 'node', id, lat, lon, tags: { name } });
 const stopM = (ref, lat, lon, role = 'stop') => ({ type: 'node', ref, role, lat, lon });
@@ -173,4 +174,21 @@ test('stripPattern drops platform numbers but keeps numbers in the name', () => 
   assert.equal(cleanName('Banacha 05', [], {}, opts), 'Banacha');
   assert.equal(cleanName('Dywizjonu 303 03', [], {}, opts), 'Dywizjonu 303');
   assert.equal(cleanName('Dywizjonu 303', [], {}, opts), 'Dywizjonu 303');
+});
+
+test('stationFixes names unnamed stops by location', () => {
+  const m = (ref, lon) => ({ type: 'node', ref, role: 'stop', lon, lat: 50 });
+  const els = [{ type: 'relation', id: 1, tags: { route: 'train', ref: 'X' }, members: [m(1, 6), m(2, 7), m(3, 8)] },
+    { type: 'node', id: 1, tags: { name: 'A' } }, { type: 'node', id: 2, tags: { ref: '4' } }, { type: 'node', id: 3, tags: { ref: '5' } }];
+  const net = buildNetwork(els, { modes: ['train'], stationFixes: [{ name: 'Big Hbf', lon: 7.001, lat: 50 }] });
+  assert.deepEqual(net.stops.map((x) => x.name), ['A', 'Big Hbf']);
+});
+
+test('adoptCoastal gives harbour stops to the nearest country, not foreign or far ones', () => {
+  const sq = (a, b, c, d) => [[[a, b], [c, b], [c, d], [a, d], [a, b]]];
+  const areas = { Land: [sq(0, 0, 1, 1)], Far: [sq(3, 0, 4, 1)] };
+  const st = (name, lon) => ({ name, lon, lat: 0.5 });
+  const got = adoptCoastal([st('in', 0.5), st('harbour', 1.05), st('foreign', -0.05), st('sea', 2)], areas, [sq(-1, 0, 0, 1)], 12);
+  assert.deepEqual(got, ['harbour (Land)']);
+  assert.ok(pointInMultiPolygon([1.05, 0.5], areas.Land));
 });

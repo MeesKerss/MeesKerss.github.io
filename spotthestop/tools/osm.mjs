@@ -1,5 +1,5 @@
 // Pure transform: Overpass elements (route relations from `out geom` + member node/way tags) -> { stops, lines }.
-import { haversineKm, simplifyLine, roundCoord, pointInPolygon } from '../js/geo.js';
+import { haversineKm, simplifyLine, roundCoord, pointInPolygon, pointInMultiPolygon } from '../js/geo.js';
 
 const MODE_MAP = { subway: 'subway', tram: 'tram', light_rail: 'tram', bus: 'bus', ferry: 'ferry', train: 'train' };
 const STOP_ROLE = /^stop(_entry_only|_exit_only)?$/;
@@ -55,7 +55,7 @@ const NON_LATIN = /[Ͱ-ϿЀ-ӿ]/; // Greek, Cyrillic
 
 export function buildNetwork(elements, opts) {
   const { modes, stripPrefixes = [], aliases = {}, mergeMeters = 300, tolerance = 0.00005, stationWords = false, stripSuffixes = [], stripPattern = '', nameTags = ['name'],
-    modeRules = [], latinNames = false, lineKeyTags = [] } = opts;
+    modeRules = [], latinNames = false, lineKeyTags = [], stationFixes = [] } = opts;
   const tags = new Map();
   const nameOf = (m) => {
     const t = tags.get(`${m.type}/${m.ref}`);
@@ -93,8 +93,9 @@ export function buildNetwork(elements, opts) {
     }
     const seq = [];
     for (const m of stopMembers) {
-      const raw = nameOf(m);
       const pt = memberPoint(m);
+      // Some big stations have unnamed stops in OSM; stationFixes names them by location.
+      const raw = nameOf(m) || (pt && stationFixes.find((f) => haversineKm([f.lon, f.lat], pt) <= 0.6)?.name);
       if (!raw || !pt) continue;
       const c = clusterFor(cleanName(raw, stripPrefixes, aliases, { stationWords, stripSuffixes, stripPattern }), pt, mode);
       if (seq[seq.length - 1] !== c) seq.push(c);
@@ -152,6 +153,37 @@ export function buildNetwork(elements, opts) {
   });
 
   return { stops, lines };
+}
+
+// Coarse country borders leave harbour cities "in the sea". Gives each such stop to the nearest area within maxKm
+// by adding a tiny square around it to that area; stops inside `others` (neighbouring countries) are left alone.
+export function adoptCoastal(stops, areas, others, maxKm) {
+  const all = Object.values(areas).flat();
+  const adopted = [];
+  for (const s of stops) {
+    const pt = [s.lon, s.lat];
+    if (pointInMultiPolygon(pt, all) || pointInMultiPolygon(pt, others)) continue;
+    const kx = 111.32 * Math.cos((s.lat * Math.PI) / 180);
+    const ky = 110.57;
+    let best = { d: maxKm, name: null };
+    for (const [name, polys] of Object.entries(areas)) {
+      for (const ring of polys.flat()) {
+        for (let i = 1; i < ring.length; i++) {
+          const ax = (ring[i - 1][0] - s.lon) * kx, ay = (ring[i - 1][1] - s.lat) * ky;
+          const dx = (ring[i][0] - s.lon) * kx - ax, dy = (ring[i][1] - s.lat) * ky - ay;
+          const t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+          const d = Math.hypot(ax + t * dx, ay + t * dy);
+          if (d <= best.d) best = { d, name };
+        }
+      }
+    }
+    if (best.name) adopted.push({ s, name: best.name });
+  }
+  const e = 1e-4;
+  for (const { s, name } of adopted) {
+    areas[name] = areas[name].concat([[[[s.lon - e, s.lat - e], [s.lon + e, s.lat - e], [s.lon + e, s.lat + e], [s.lon - e, s.lat + e], [s.lon - e, s.lat - e]]]]);
+  }
+  return adopted.map(({ s, name }) => `${s.name} (${name})`);
 }
 
 // Boundary relation (from `out geom`) -> MultiPolygon coordinates [[outer, ...holes], ...].

@@ -1,5 +1,5 @@
 // Pure: network + area polygons -> pack definitions (spec §4).
-import { pointInMultiPolygon } from '../js/geo.js';
+import { haversineKm, pointInMultiPolygon } from '../js/geo.js';
 import { slugify } from './osm.mjs';
 
 const naturalRef = (a, b) => String(a.ref).localeCompare(String(b.ref), 'en', { numeric: true });
@@ -38,7 +38,23 @@ export function buildPacks(placeId, network, areas, config) {
     const all = stopsOfMode('train');
     const lineCount = new Map(all.map((id) => [id, 0]));
     for (const l of lines) for (const id of l.stops) if (lineCount.has(id)) lineCount.set(id, lineCount.get(id) + 1);
-    const hubIds = all.slice().sort((a, b) => lineCount.get(b) - lineCount.get(a)).slice(0, config.hubCount ?? 100);
+    // Hubs: the named big-city stations first, then the busiest others, spread out and capped per country.
+    const max = config.hubCount ?? 100;
+    const countryOf = (id) => Object.keys(areas).find((n) => inArea([id], areas[n]).length);
+    const include = (config.hubInclude || []).map((n) => all.find((id) => stopById.get(id).name === n) || console.warn(`  hubInclude not found: ${n}`)).filter(Boolean);
+    const hubIds = include.slice(0, max);
+    const perCountry = new Map();
+    const count = (c) => perCountry.set(c, (perCountry.get(c) || 0) + 1);
+    hubIds.forEach((id) => count(countryOf(id)));
+    const at = (id) => [stopById.get(id).lon, stopById.get(id).lat];
+    for (const id of all.slice().sort((a, b) => lineCount.get(b) - lineCount.get(a))) {
+      if (hubIds.length >= max) break;
+      const c = countryOf(id);
+      if (hubIds.includes(id) || (perCountry.get(c) || 0) >= (config.hubsPerCountry ?? Infinity)) continue;
+      if (config.hubSpacingKm && hubIds.some((h) => haversineKm(at(h), at(id)) < config.hubSpacingKm)) continue;
+      hubIds.push(id);
+      count(c);
+    }
     const hubs = mk('hubs', 'Major hubs', 'train', 'Europe', hubIds, open);
     for (const name of Object.keys(areas).sort()) {
       const ids = inArea(all, areas[name]);
